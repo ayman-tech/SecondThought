@@ -20,14 +20,12 @@ change is explicitly shown. They do not require activating a virtual environment
 ## 1. Get the correct code
 
 ```bash
-git clone <repository-url> SecondThought
+git clone https://github.com/ayman-tech/second-thought.git SecondThought
 cd SecondThought
-git switch nandan/steering-lab-backend
 ```
 
-Replace `<repository-url>` with this repository's clone URL. Before the PR is
-merged, use its branch above. After it is merged, use the destination branch
-containing that PR. An older master checkout will not contain these controls.
+Use the repository's default branch for a regular checkout or the specific commit
+you want to reproduce. Keep source files and vector artifacts from the same commit.
 
 ## 2. Install the locked environment
 
@@ -76,7 +74,7 @@ as the catalog manifest.
 ## 4. Start the website
 
 ```bash
-uv run --locked python -m website.api.server
+uv run --locked --extra evaluation python -m website.api.server
 ```
 
 Leave that terminal running. Open **http://127.0.0.1:8001/explore**.
@@ -211,14 +209,14 @@ prompt settings and responsive layouts. `WEBSITE_URL` overrides its server URL.
 Force CPU in macOS/Linux:
 
 ```bash
-SECONDTHOUGHT_WEBSITE_DEVICE=cpu uv run --locked python -m website.api.server
+SECONDTHOUGHT_WEBSITE_DEVICE=cpu uv run --locked --extra evaluation python -m website.api.server
 ```
 
 PowerShell equivalent:
 
 ```powershell
 $env:SECONDTHOUGHT_WEBSITE_DEVICE = 'cpu'
-uv run --locked python -m website.api.server
+uv run --locked --extra evaluation python -m website.api.server
 ```
 
 For an alternate port:
