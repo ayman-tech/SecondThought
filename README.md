@@ -1,76 +1,49 @@
 # SecondThought
 
-SecondThought explores rewriting emotionally charged messages into respectful, professional language while preserving meaning, criticism, urgency, facts, and requested actions. It includes a local Qwen activation-steering interface, local T5 inference and fine-tuning notebooks, an OpenAI baseline CLI, and evaluation tools.
+SecondThought helps people rewrite harsh or informal messages before sending them. The free Chrome extension uses a local T5 model to suggest edits. The Steering Lab lets teams compare how activation steering changes a Qwen model's written responses.
 
-## Setup
+## Quick start
 
-### Run the website
-
-For a fresh checkout, follow the [local setup and testing guide](docs/LOCAL_TESTING.md).
-It covers the PR branch, Python/uv setup, artifact checks, multi-feature controls,
-automated tests, and troubleshooting on macOS, Linux and Windows.
-
-For an AWS demo, use the [EC2 deployment guide](deploy/README.md). It includes
-CPU/GPU containers, a private SSH tunnel, persistent model caching, credit and
-quota checks, and a cost example for a $120 demo budget in `us-east-2`.
+Install [Git](https://git-scm.com/) and [uv](https://docs.astral.sh/uv/getting-started/installation/). Use Chrome if you want to try the extension. Run the commands below from a terminal:
 
 ```bash
+git clone https://github.com/ayman-tech/second-thought.git
+cd second-thought
+uv python install 3.12
 uv sync --python 3.12 --locked --extra evaluation
-uv run --locked python -m website.api.check_setup
-uv run --locked python -m website.api.server
 ```
 
-Open **http://127.0.0.1:8001/explore** for the interactive 24-layer steering lab.
-Enable Formality, Detoxification, Fluency, Simplification, Conciseness, Empathy
-and Politeness independently or together. Each
-feature keeps its own layers, pooling and strengths; the spider-web mixer controls
-their displayed layers. Single-layer mode replaces the edited feature's layer;
-multi-layer mode allows explicit additions. Community introduces the extension.
-Typing or changing active strengths starts a real Qwen rewrite automatically, with streaming
-text, cancellation of superseded work, and no Generate button. The extension API
-continues to use port 8000. See [website/README.md](website/README.md) for API
-contracts, limits, and verification. Gradio remains an optional interface to the
-same steering core while the website is developed.
+The first setup needs internet access to install dependencies and download model weights. The website and extension can run on CPU and require no API key. You can run either one independently. Keep each server running in its own terminal.
 
-Fluency adds 48 vectors (all 24 layers, mean and last-token pooling) extracted
-from filtered human-annotated IteraTeR revisions. See the
-[reproduction guide](docs/FLUENCY_EXTRACTION.md) for preparation, extraction,
-provenance and validation. Layer colours measure held-out activation separation;
-they do not establish response quality or meaning preservation.
-
-The [feature pipeline guide](docs/FEATURE_EXTRACTION.md) documents the four newer
-datasets, preparation, all-layer extraction and validation. Empathy and politeness
-use explicitly derived span/marker contrasts. Source details and limitations are
-available in the lab under **Dataset & direction**.
-
-Use Python 3.12 (the project supports Python 3.12–3.13). Install the application, local inference, notebook, and development dependencies:
+### Website and Steering Lab
 
 ```bash
-uv sync --extra evaluation
-source .venv/bin/activate
+uv run --locked --extra evaluation python -m website.api.check_setup
+uv run --locked --extra evaluation python -m website.api.server
 ```
 
-Alternatively, on macOS:
+Open [SecondThought Home](http://127.0.0.1:8001/). For live experiments, open [Explore](http://127.0.0.1:8001/explore), wait for Qwen to load, and enter a draft. Try **Formality**, **Fluency**, **Empathy**, and **Politeness** individually or together. The lab lets you choose layers, pooling, and strengths. [Evaluation](http://127.0.0.1:8001/evaluation) shows the recorded results for the extension's T5 model.
+
+The first website launch may download `Qwen/Qwen2.5-0.5B-Instruct`. If Explore stays unavailable, check the server terminal and the [readiness endpoint](http://127.0.0.1:8001/health/ready). The [local testing guide](docs/LOCAL_TESTING.md) covers artifact checks and troubleshooting. For remote demo hosting, see the [EC2 deployment guide](deploy/README.md).
+
+### Chrome extension
 
 ```bash
-python3.12 -m venv .venv
-source .venv/bin/activate
-python -m pip install -e ".[dev]"
+uv run --locked --extra evaluation python scripts/get_model.py
+uv run --locked --extra evaluation python -m extension.api.server
 ```
 
-Dependencies are declared in `pyproject.toml` and locked in `uv.lock`. Local notebook inference uses the CPU and does not require an NVIDIA GPU or an API key. The training notebook keeps its own Colab dependency installation cell.
+1. Confirm [the extension API](http://127.0.0.1:8000/health) reports `"status": "ok"`.
+2. Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, and select `extension/frontend/`, the folder containing `manifest.json`.
+3. Open the SecondThought popup, paste a draft, and click **Second thought?**. You can also reload a supported webpage to try suggestions while typing.
 
-Only the OpenAI baseline needs an API key. Set `OPENAI_API_KEY` in your shell, or prepare and load a local `.env` file:
+The download script installs the `both-t5` model in `models/both-t5/`. If you already have the team's exported checkpoint, put its model and tokenizer files in that folder. The optional tone check downloads classifier weights on first use or startup. After the required models are cached, rewrites run locally and drafts stay on your device. See the [extension guide](extension/README.md) for setup options and troubleshooting.
 
-```bash
-cp .env.example .env
-# Edit .env to set OPENAI_API_KEY, then:
-set -a
-source .env
-set +a
-```
+## Reproducibility
 
-Never commit `.env` or an API key.
+- **Extension evaluation.** The dashboard reports recorded `both-t5` results on the 35-message [workplace evaluation set](data/workplace_eval/input.jsonl). See the [dashboard data](website/frontend/assets/eval-results.json), [formality results](research/outputs/formality/both_detox_formalize_formality.csv), and [evaluation method and commands](docs/FORMALITY_EVALS.md). The [training notebook](research/notebooks/train_both.ipynb) records the model setup.
+- **Steering Lab.** The setup checker validates the vector files against the versioned [artifact catalog](artifacts/catalog/qwen2_5_0_5b.json). To repeat an experiment, use the same checkout and record the model, input, task or system prompt, feature, pooling, layer, and strength. Compare with the same prompt and all features disabled. See the [website guide](website/README.md), [fluency extraction](docs/FLUENCY_EXTRACTION.md), and [feature extraction](docs/FEATURE_EXTRACTION.md).
+- **Course submission.** See the [final README](reports/final/README.md) for the demo entry point and setup checklist.
 
 ## Try the saved model
 
@@ -128,7 +101,7 @@ Verify the application against the actual notebook generation functions:
 
 ```bash
 uv run python research/steering_experimentation/verify_qwen_integration.py --device cpu
-# Apple Silicon: check the same float16 device path as Gradio.
+# Apple Silicon: check the MPS device path.
 uv run python research/steering_experimentation/verify_qwen_integration.py --device mps \
   --output research/outputs/qwen_notebook_parity_mps.json
 ```
@@ -145,15 +118,13 @@ with CPU as the fallback. The steering demo does not require an OpenAI API key.
 
 ## Run the OpenAI baseline
 
-Rewrite one message:
+Set `OPENAI_API_KEY` in your environment to use the hosted baseline. The local website and extension do not need this key. Rewrite one message:
 
 ```bash
 secondthought rewrite "This implementation is careless. Fix the timeout before merging."
 ```
 
-Or try it from Chrome. Start the extension's local API with `make` (or
-`python -m extension.api.server`), then load `extension/frontend/` as an unpacked
-extension. The steps are in [extension/README.md](extension/README.md).
+To run the extension against the hosted baseline, follow the [extension configuration guide](extension/README.md).
 
 Generate baseline predictions for the sample dataset:
 
@@ -234,7 +205,7 @@ in `src/secondthought/` and never import each other.
 extension/              The Chrome extension (see extension/README.md)
   frontend/               the extension itself: load this folder as "unpacked" in Chrome
   api/                    its local backend, runs on the user's machine (config.toml picks the model)
-website/                Local formality-steering website (see website/README.md)
+website/                Website, Steering Lab, and evaluation dashboard (see website/README.md)
   frontend/               static HTML/CSS/JS, automatically generated rewrites
   api/                    FastAPI, streaming, cancellation, bounded model scheduling
 src/secondthought/      Shared inference/evaluation core; app.py retains the legacy Gradio UI
@@ -258,5 +229,5 @@ notebook-parity script and optional website browser QA also use real models;
 see [website/README.md](website/README.md). Tests do not call the OpenAI API.
 
 ```bash
-make test    # same as: pytest
+uv run --locked --extra evaluation pytest
 ```
