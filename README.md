@@ -28,6 +28,10 @@ The first website launch may download `Qwen/Qwen2.5-0.5B-Instruct`. If Explore s
 
 ### Chrome extension
 
+**Without a terminal:** download `SecondThought-Setup-Windows.cmd` or `SecondThought-Setup-macOS.zip` from the [latest release](https://github.com/ayman-tech/SecondThought/releases/latest) (or the website's Community page) and double-click it. It installs everything, downloads the model and adds **Start SecondThought** to the Desktop. The [extension guide](extension/README.md#install) has the details.
+
+**From this checkout:**
+
 ```bash
 uv run --locked --extra evaluation python scripts/get_model.py
 uv run --locked --extra evaluation python -m extension.api.server
@@ -205,6 +209,7 @@ in `src/secondthought/` and never import each other.
 extension/              The Chrome extension (see extension/README.md)
   frontend/               the extension itself: load this folder as "unpacked" in Chrome
   api/                    its local backend, runs on the user's machine (config.toml picks the model)
+scripts/                Extension installers, double-click setup files, and the model download (get_model.py)
 website/                Website, Steering Lab, and evaluation dashboard (see website/README.md)
   frontend/               static HTML/CSS/JS, automatically generated rewrites
   api/                    FastAPI, streaming, cancellation, bounded model scheduling
