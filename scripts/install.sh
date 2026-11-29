@@ -80,7 +80,8 @@ elif [ -n "${SECONDTHOUGHT_MODEL:-}" ] && [ -e "$SECONDTHOUGHT_MODEL" ]; then
 else
     # Hugging Face first, then the GitHub release (scripts/get_model.py).
     if ! (cd "$DIR" && uv run python scripts/get_model.py); then
-        warn "Couldn't download the model. Copy the both-t5 folder (ask the team) to"
+        warn "Couldn't download the model. Check your internet connection and run the setup again,"
+        warn "or copy a both-t5 model folder to"
         warn "  $MODEL_DIR"
     fi
 fi
