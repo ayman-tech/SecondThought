@@ -1,0 +1,100 @@
+{"id": "workload-1", "family": "workload", "original": "Your queue is already full. I still need the revised estimate by 2 PM.", "required_terms": ["2 PM", "estimate"]}
+{"id": "workload-2", "family": "workload", "original": "Two urgent tasks arrived together. We can move the design review to Wednesday.", "required_terms": ["Wednesday"]}
+{"id": "workload-3", "family": "workload", "original": "You have been covering an extra shift. I cannot extend the deadline beyond Friday.", "required_terms": ["cannot", "Friday"]}
+{"id": "workload-4", "family": "workload", "original": "The repeated interruptions are tiring you. I will collect my questions into one message.", "required_terms": ["questions"]}
+{"id": "workload-5", "family": "workload", "original": "You are balancing several projects. Please tell me which task needs a decision first.", "required_terms": ["Please", "decision"]}
+{"id": "disappointment-1", "family": "disappointment", "original": "You hoped to join the workshop, but registration is closed. I can send the reading list.", "required_terms": ["closed", "reading"]}
+{"id": "disappointment-2", "family": "disappointment", "original": "The proposal was not selected, and you are disappointed. We can request the panel notes.", "required_terms": ["not", "notes"]}
+{"id": "disappointment-3", "family": "disappointment", "original": "You expected the parcel today. It will arrive on Thursday instead.", "required_terms": ["today", "Thursday"]}
+{"id": "disappointment-4", "family": "disappointment", "original": "Missing the concert has upset you. The tickets cannot be transferred to another date.", "required_terms": ["cannot", "tickets"]}
+{"id": "disappointment-5", "family": "disappointment", "original": "You were looking forward to the visit. I still need to cancel this weekend.", "required_terms": ["cancel", "weekend"]}
+{"id": "uncertainty-1", "family": "uncertainty", "original": "You are worried about the contract renewal. I do not have a decision to share yet.", "required_terms": ["not", "yet"]}
+{"id": "uncertainty-2", "family": "uncertainty", "original": "The test results are still pending, and waiting is difficult for you. I can call at 6 PM.", "required_terms": ["6 PM", "pending"]}
+{"id": "uncertainty-3", "family": "uncertainty", "original": "The changing schedule makes planning hard for you. Tuesday is the only confirmed date.", "required_terms": ["Tuesday", "only"]}
+{"id": "uncertainty-4", "family": "uncertainty", "original": "You are unsure whether the payment went through. I can check the receipt tomorrow.", "required_terms": ["tomorrow"]}
+{"id": "uncertainty-5", "family": "uncertainty", "original": "You do not know when repairs will finish. I cannot promise a completion date.", "required_terms": ["not", "cannot"]}
+{"id": "boundaries-1", "family": "boundaries", "original": "You need more support with the project. I can help with the first page, but not the full report.", "required_terms": ["first", "not"]}
+{"id": "boundaries-2", "family": "boundaries", "original": "You are anxious about travelling alone. I cannot join you on this trip.", "required_terms": ["cannot"]}
+{"id": "boundaries-3", "family": "boundaries", "original": "You would like another revision. I can make one final edit before closing the document.", "required_terms": ["one", "final"]}
+{"id": "boundaries-4", "family": "boundaries", "original": "The fee is difficult for you to manage. I cannot waive it, but instalments are available.", "required_terms": ["cannot", "instalments"]}
+{"id": "boundaries-5", "family": "boundaries", "original": "You are disappointed by my decision. I still disagree with adding the extra expense.", "required_terms": ["disagree", "expense"]}
+{"id": "mistakes-1", "family": "mistakes", "original": "Sending the wrong version has embarrassed you. Please upload the corrected document to the shared folder.", "required_terms": ["Please", "folder"]}
+{"id": "mistakes-2", "family": "mistakes", "original": "You are frustrated by the spreadsheet error. We need to check the totals before sending it.", "required_terms": ["before", "totals"]}
+{"id": "mistakes-3", "family": "mistakes", "original": "You feel bad about arriving late. The meeting notes are available in the team channel.", "required_terms": ["notes", "channel"]}
+{"id": "mistakes-4", "family": "mistakes", "original": "Forgetting the booking has upset you. We can look for another slot on Saturday.", "required_terms": ["Saturday"]}
+{"id": "mistakes-5", "family": "mistakes", "original": "You are discouraged by the failed experiment. Keep the observations and rerun the final step.", "required_terms": ["observations", "final"]}
+{"id": "change-1", "family": "change", "original": "The office move has disrupted your routine. Your desk will be ready on Monday.", "required_terms": ["Monday"]}
+{"id": "change-2", "family": "change", "original": "You are finding the new software difficult. We can review the settings together.", "required_terms": ["settings"]}
+{"id": "change-3", "family": "change", "original": "The revised timetable conflicts with your childcare arrangements. Please send the times you cannot attend.", "required_terms": ["Please", "cannot"]}
+{"id": "change-4", "family": "change", "original": "You miss the old team. The next group introduction is at 11 AM.", "required_terms": ["11 AM"]}
+{"id": "change-5", "family": "change", "original": "The unexpected role change has unsettled you. We can discuss the responsibilities after lunch.", "required_terms": ["after", "lunch"]}
+{"id": "loss-1", "family": "loss", "original": "Losing the photos has upset you. I can help check the backup drive this evening.", "required_terms": ["evening", "backup"]}
+{"id": "loss-2", "family": "loss", "original": "You miss your friend after their move. We can arrange a video call next week.", "required_terms": ["next", "week"]}
+{"id": "loss-3", "family": "loss", "original": "You are sad that the club is closing. The final gathering is on Sunday.", "required_terms": ["Sunday", "final"]}
+{"id": "loss-4", "family": "loss", "original": "The cancelled holiday has left you disappointed. The deposit is refundable until June.", "required_terms": ["June", "deposit"]}
+{"id": "loss-5", "family": "loss", "original": "You are upset about losing your notebook. I will check the classroom after the lesson.", "required_terms": ["classroom", "after"]}
+{"id": "conflict-1", "family": "conflict", "original": "You felt ignored during our discussion. I was trying to finish the agenda, not dismiss your suggestion.", "required_terms": ["not", "agenda"]}
+{"id": "conflict-2", "family": "conflict", "original": "My short reply hurt your feelings. I meant that the file was incomplete, not that your work was unimportant.", "required_terms": ["not", "file"]}
+{"id": "conflict-3", "family": "conflict", "original": "You are frustrated that I changed the plan. The original venue is no longer available.", "required_terms": ["no", "venue"]}
+{"id": "conflict-4", "family": "conflict", "original": "You feel your work was overlooked. I will add your name to the acknowledgments.", "required_terms": ["name"]}
+{"id": "conflict-5", "family": "conflict", "original": "You are upset by the disagreement. I still need the budget figures before approving the purchase.", "required_terms": ["before", "budget"]}
+{"id": "progress-1", "family": "progress", "original": "You are proud of completing the course. We can share the certificate with the team.", "required_terms": ["certificate"]}
+{"id": "progress-2", "family": "progress", "original": "You are excited about your first presentation. Please send me the slides by 5 PM.", "required_terms": ["Please", "5 PM"]}
+{"id": "progress-3", "family": "progress", "original": "Finishing the application was difficult, and you are relieved. The interview date is still unconfirmed.", "required_terms": ["unconfirmed"]}
+{"id": "progress-4", "family": "progress", "original": "You are pleased that the rehearsal went well. We still need to check the sound equipment.", "required_terms": ["equipment"]}
+{"id": "progress-5", "family": "progress", "original": "You worked hard on the prototype and feel encouraged. I would like to test it on Friday.", "required_terms": ["Friday"]}
+{"id": "access-1", "family": "access", "original": "The small print is difficult for you to read. I can send the large-print version today.", "required_terms": ["today", "version"]}
+{"id": "access-2", "family": "access", "original": "The noisy room makes concentrating difficult for you. We can move to the quiet office.", "required_terms": ["office"]}
+{"id": "access-3", "family": "access", "original": "You are tired after the long journey. The orientation can wait until tomorrow.", "required_terms": ["tomorrow"]}
+{"id": "access-4", "family": "access", "original": "You are finding the stairs difficult. The entrance on the east side has a ramp.", "required_terms": ["east", "ramp"]}
+{"id": "access-5", "family": "access", "original": "You feel overwhelmed by the long form. Please complete only the first section for now.", "required_terms": ["Please", "only", "first"]}
+{"id": "customer_service-1", "family": "customer_service", "original": "The repeated billing error is frustrating for you. I can check the account this afternoon.", "required_terms": ["afternoon", "account"]}
+{"id": "customer_service-2", "family": "customer_service", "original": "You have waited a week for the replacement. I cannot promise delivery before Monday.", "required_terms": ["cannot", "Monday"]}
+{"id": "customer_service-3", "family": "customer_service", "original": "The missing instructions have made assembly difficult. Please send a photo of the parts.", "required_terms": ["Please", "photo"]}
+{"id": "customer_service-4", "family": "customer_service", "original": "You are disappointed that the item is unavailable. The next delivery is expected on Friday.", "required_terms": ["Friday"]}
+{"id": "customer_service-5", "family": "customer_service", "original": "The unexpected cancellation disrupted your plans. I can explain the available refund options.", "required_terms": ["refund", "options"]}
+{"id": "feedback-1", "family": "feedback", "original": "You put considerable effort into this draft. I still need clearer evidence in the second section.", "required_terms": ["second", "evidence"]}
+{"id": "feedback-2", "family": "feedback", "original": "You are worried that the comments mean your work is poor. They refer only to the introduction.", "required_terms": ["only", "introduction"]}
+{"id": "feedback-3", "family": "feedback", "original": "The conflicting edits have left you frustrated. We should agree on one version before continuing.", "required_terms": ["one", "before"]}
+{"id": "feedback-4", "family": "feedback", "original": "You were hoping for approval today. I cannot approve the proposal until the figures are checked.", "required_terms": ["today", "cannot"]}
+{"id": "feedback-5", "family": "feedback", "original": "You feel discouraged by the review. The main argument can stay, but the examples need revision.", "required_terms": ["argument", "examples"]}
+{"id": "scheduling-1", "family": "scheduling", "original": "The early start is difficult with your commute. We can begin at 10 AM instead.", "required_terms": ["10 AM"]}
+{"id": "scheduling-2", "family": "scheduling", "original": "You are worried about missing the train. I can finish our discussion by 4 PM.", "required_terms": ["4 PM"]}
+{"id": "scheduling-3", "family": "scheduling", "original": "The extra appointment has made your day crowded. Please choose another slot next week.", "required_terms": ["Please", "next", "week"]}
+{"id": "scheduling-4", "family": "scheduling", "original": "You are disappointed that we cannot meet in person. The video meeting is still on Thursday.", "required_terms": ["cannot", "Thursday"]}
+{"id": "scheduling-5", "family": "scheduling", "original": "The late notice has disrupted your preparation. I will send the agenda this evening.", "required_terms": ["evening", "agenda"]}
+{"id": "financial_pressure-1", "family": "financial_pressure", "original": "The rent increase is worrying you. I can review the household budget with you on Sunday.", "required_terms": ["Sunday", "budget"]}
+{"id": "financial_pressure-2", "family": "financial_pressure", "original": "You are concerned about paying for the course. I do not know whether a grant is available.", "required_terms": ["not", "grant"]}
+{"id": "financial_pressure-3", "family": "financial_pressure", "original": "The repair cost is higher than you expected. Please confirm the estimate before authorizing the work.", "required_terms": ["Please", "before"]}
+{"id": "financial_pressure-4", "family": "financial_pressure", "original": "The delayed reimbursement is causing you difficulty. I will ask finance for an update today.", "required_terms": ["today", "finance"]}
+{"id": "financial_pressure-5", "family": "financial_pressure", "original": "You are disappointed by the smaller allocation. The spending limit is still $200.", "required_terms": ["$200"]}
+{"id": "shared_responsibility-1", "family": "shared_responsibility", "original": "You have been handling the cleaning alone. I will take care of the kitchen tonight.", "required_terms": ["tonight", "kitchen"]}
+{"id": "shared_responsibility-2", "family": "shared_responsibility", "original": "You are tired after organizing the event. Please leave the chairs for me to put away.", "required_terms": ["Please", "chairs"]}
+{"id": "shared_responsibility-3", "family": "shared_responsibility", "original": "You feel the project tasks are unevenly shared. We can review the assignments tomorrow.", "required_terms": ["tomorrow"]}
+{"id": "shared_responsibility-4", "family": "shared_responsibility", "original": "You are frustrated that the dishes were left again. I will wash them before dinner.", "required_terms": ["before", "dinner"]}
+{"id": "shared_responsibility-5", "family": "shared_responsibility", "original": "You have been making all the travel arrangements. I can book the accommodation this time.", "required_terms": ["accommodation"]}
+{"id": "celebration-1", "family": "celebration", "original": "You are delighted that your article was accepted. We can announce it at the next meeting.", "required_terms": ["next", "meeting"]}
+{"id": "celebration-2", "family": "celebration", "original": "You are proud of finishing the race. Please send the photo to the group.", "required_terms": ["Please", "photo"]}
+{"id": "celebration-3", "family": "celebration", "original": "The positive feedback has encouraged you. I would like to keep working on the project together.", "required_terms": ["project"]}
+{"id": "celebration-4", "family": "celebration", "original": "You are excited about moving into your new flat. I can visit on Saturday.", "required_terms": ["Saturday"]}
+{"id": "celebration-5", "family": "celebration", "original": "You are relieved that the inspection went well. The final paperwork is still due tomorrow.", "required_terms": ["tomorrow", "final"]}
+{"id": "family_commitments-1", "family": "family_commitments", "original": "You are worried about getting home for the school pickup. We can finish this meeting early.", "required_terms": ["meeting"]}
+{"id": "family_commitments-2", "family": "family_commitments", "original": "You have less free time while looking after your sister. I can take over the weekly shopping.", "required_terms": ["sister", "shopping"]}
+{"id": "family_commitments-3", "family": "family_commitments", "original": "You are disappointed about missing the family dinner. I cannot change my shift this week.", "required_terms": ["cannot", "week"]}
+{"id": "family_commitments-4", "family": "family_commitments", "original": "You are finding the care arrangements exhausting. We can discuss the rota after lunch.", "required_terms": ["rota", "after"]}
+{"id": "family_commitments-5", "family": "family_commitments", "original": "You feel guilty about taking time for yourself. I can watch the children until 5 PM.", "required_terms": ["5 PM"]}
+{"id": "learning_challenges-1", "family": "learning_challenges", "original": "You are frustrated that the exercise still does not make sense. Please show me the step where you get stuck.", "required_terms": ["Please", "step"]}
+{"id": "learning_challenges-2", "family": "learning_challenges", "original": "The unfamiliar terminology is confusing you. We can work through the glossary together.", "required_terms": ["glossary"]}
+{"id": "learning_challenges-3", "family": "learning_challenges", "original": "You are disappointed by your practice score. The next practice session is on Tuesday.", "required_terms": ["Tuesday"]}
+{"id": "learning_challenges-4", "family": "learning_challenges", "original": "You find speaking in the group intimidating. You can submit your question in writing.", "required_terms": ["writing", "question"]}
+{"id": "learning_challenges-5", "family": "learning_challenges", "original": "You are worried that you are learning too slowly. We can repeat this section before moving on.", "required_terms": ["before", "section"]}
+{"id": "professional_limits-1", "family": "professional_limits", "original": "You need the contract urgently. I cannot send it until the legal review is complete.", "required_terms": ["cannot", "until"]}
+{"id": "professional_limits-2", "family": "professional_limits", "original": "You are disappointed that your idea was not adopted. The team has already committed to the other approach.", "required_terms": ["not", "team"]}
+{"id": "professional_limits-3", "family": "professional_limits", "original": "The request matters a great deal to you. I still cannot share confidential information.", "required_terms": ["cannot", "confidential"]}
+{"id": "professional_limits-4", "family": "professional_limits", "original": "You are frustrated by the process. I need the signed consent form before I can proceed.", "required_terms": ["before", "signed"]}
+{"id": "professional_limits-5", "family": "professional_limits", "original": "You are worried about the outcome of the appeal. I cannot influence the decision.", "required_terms": ["cannot", "decision"]}
+{"id": "community_participation-1", "family": "community_participation", "original": "You feel nervous about attending alone. We can meet outside the venue at 7 PM.", "required_terms": ["7 PM"]}
+{"id": "community_participation-2", "family": "community_participation", "original": "You are disappointed that the volunteering session was cancelled. The next session is on Saturday.", "required_terms": ["Saturday"]}
+{"id": "community_participation-3", "family": "community_participation", "original": "You feel your suggestion was overlooked. Please bring it to the next committee meeting.", "required_terms": ["Please", "next"]}
+{"id": "community_participation-4", "family": "community_participation", "original": "The registration form has been difficult for you to use. I can send a paper copy.", "required_terms": ["paper", "copy"]}
+{"id": "community_participation-5", "family": "community_participation", "original": "You are upset that the group changed the plan. I can ask the organiser to explain the change.", "required_terms": ["organiser"]}

@@ -75,7 +75,7 @@ def write_jsonl(path,rows):
     Path(path).write_text(''.join(json.dumps(row,ensure_ascii=False)+'\n' for row in rows))
 
 
-def make_plan(definition,scenarios,run,seed=42,variants=1):
+def make_plan(definition,scenarios,run,seed=42,variants=1,*,extraction_only=False):
     definition=FeatureDefinition.model_validate(definition)
     scenarios=[Scenario.model_validate(row) for row in scenarios]
     if not 1<=variants<=20:raise ValueError('Use 1–20 variants per scenario')
@@ -93,6 +93,9 @@ def make_plan(definition,scenarios,run,seed=42,variants=1):
     n=max(2,len(families)//5)
     assignment={family:('test' if i<n else 'heldout' if i<2*n else 'extraction') for i,family in enumerate(families)}
     configuration=dict(feature=definition.model_dump(),scenarios=[s.model_dump() for s in scenarios],seed=seed,variants=variants)
+    if extraction_only:
+        assignment={family:'extraction' for family in families}
+        configuration['split_policy']='all_generated_pairs_for_extraction_external_holdout'
     experiment_id=sha(configuration)
     system=('Generate exactly one controlled contrast pair as JSON with only keys "low" and "high". '
         'Both must fulfill the SAME task in the SAME scenario and preserve its facts. '
@@ -128,7 +131,7 @@ def load_plan(run):
     return manifest,read_jsonl(run/'requests.jsonl')
 
 
-def generate(run,provider,model,max_requests,max_output_tokens=512,base_url=None):
+def generate(run,provider,model,max_requests,max_output_tokens=512,base_url=None,response_store=None,stop_on_error=False,retry_errors=False):
     """Explicit bounded calls; no automatic provider retries or hidden judging."""
     from openai import OpenAI
     if provider not in ('responses','chat'):raise ValueError('Choose responses or chat backend')
@@ -145,10 +148,19 @@ def generate(run,provider,model,max_requests,max_output_tokens=512,base_url=None
     if teacher_path.exists() and json.loads(teacher_path.read_text())!=teacher:raise ValueError('Teacher settings changed; use a new run')
     if not teacher_path.exists():write_json(teacher_path,teacher)
     raw=run/'responses.jsonl'
+    store = None
+    if response_store is not None:
+        from .synthetic_store import ResponseStore
+        store = ResponseStore(response_store)
+        store.import_run(run)
+        store.export_run(run)
     previous=read_jsonl(raw) if raw.exists() else []
-    seen={row['request_id'] for row in previous}
+    if retry_errors and store is None:raise ValueError('Error retries require shared storage to preserve attempt history.')
+    seen={row['request_id'] for row in previous if not retry_errors or row.get('status')!='error'}
     client=OpenAI(max_retries=0,timeout=90,**({'base_url':base_url,'api_key':os.getenv('OPENAI_API_KEY','local')} if base_url else {}))
     issued=0
+    succeeded=0
+    failed=0
     for request in requests:
         if request['request_id'] in seen:continue
         if issued>=max_requests:break
@@ -169,10 +181,26 @@ def generate(run,provider,model,max_requests,max_output_tokens=512,base_url=None
                 usage=response.usage.model_dump() if response.usage else None)
         except Exception as exc:
             record.update(status='error',error_type=type(exc).__name__,http_status=getattr(exc,'status_code',None))
-        with raw.open('a') as stream:
-            stream.write(json.dumps(record,ensure_ascii=False)+'\n');stream.flush();os.fsync(stream.fileno())
+        if store is not None:
+            store.append(manifest['experiment_id'], [record], retry_errors=retry_errors)
+            store.export_run(run)
+            store.export_pairs()
+        else:
+            with raw.open('a') as stream:
+                stream.write(json.dumps(record,ensure_ascii=False)+'\n');stream.flush();os.fsync(stream.fileno())
+        succeeded+=record['status']=='generated'
+        failed+=record['status']=='error'
         print(f'{issued}: {request["request_id"][:10]} {record["status"]}',flush=True)
-    return dict(issued_requests=issued,already_recorded=len(seen),pending=max(0,len(requests)-len(seen)-issued))
+        if record['status']=='error':
+            print(f'Teacher error: {record["error_type"]} (HTTP {record["http_status"]}).',flush=True)
+            if record['http_status']==401:
+                print('OpenAI rejected the API key. Replace OPENAI_API_KEY with the full active secret in your .env file, then rerun. Do not paste the key into logs or chat.',flush=True)
+        if stop_on_error and record['status']=='error':
+            print('Generation stopped. Correct the teacher error before rerunning.',flush=True)
+            break
+    result=dict(issued_requests=issued,already_recorded=len(seen),pending=max(0,len(requests)-len(seen)-(succeeded if retry_errors else issued)))
+    if retry_errors:result['failed_requests']=failed
+    return result
 
 
 def parse_contrast(value):
