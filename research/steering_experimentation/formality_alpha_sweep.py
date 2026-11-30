@@ -229,7 +229,7 @@ def plot(out):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--stage',choices=['generate','score','plot','all'],default='all')
-    parser.add_argument('--output',type=Path,default=ROOT/'reports/evaluation/layer11-formality-sweep')
+    parser.add_argument('--output',type=Path,default=ROOT/'evaluation/layer11-formality-sweep')
     args=parser.parse_args();args.output.mkdir(parents=True,exist_ok=True)
     for name,fn in [('generate',generate),('score',score),('plot',plot)]:
         if args.stage in [name,'all']:fn(args.output)

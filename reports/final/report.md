@@ -116,7 +116,7 @@ We scored all responses with the evaluators defined above. Value recall below is
 
 **The sweep demonstrates a style–content trade-off.** At +0.5, mean formality increased by 0.0647 over prompt-only, with a 95% bootstrap interval of [0.0259, 0.1085]. At +1.5 the gain reached 0.1230, but value recall fell to 64.4% and similarity to 0.7715. At +2, formality also declined. Shading uses 2,000 message-level bootstrap resamples; it describes variation across these development messages, not generalization to new users or domains.
 
-All 315 responses stopped normally, without empty outputs, output-limit stops or repeated word trigrams. That operational success did not prevent content loss. We cannot infer a safe alpha range or optimal layer from this experiment. [Full outputs, settings and diagnostics](../evaluation/layer11-formality-sweep/experiment-notes.txt) support reproduction.
+All 315 responses stopped normally, without empty outputs, output-limit stops or repeated word trigrams. That operational success did not prevent content loss. We cannot infer a safe alpha range or optimal layer from this experiment. The [sweep script](../../research/steering_experimentation/formality_alpha_sweep.py) reproduces generation, scoring and plotting; detailed run outputs are stored locally outside the reports directory.
 
 Failures extend beyond structured values: a rewrite can change who should act, remove criticism or strengthen “could” into “must.” Earlier strong multi-layer settings produced repetition. Fluency, empathy and politeness have integration checks but no controlled held-out generation benchmark establishing reliable gains. Transfer to answering, summarization and continuation is also unestablished.
 
