@@ -24,6 +24,21 @@ not generate paid teacher calls until the generation cell is run. The final cell
 load Qwen to extract 48 vectors and print commands for the test website on port
 8004, while preserving the normal serving catalog.
 
+For the quickest **100 synthetic empathy pairs → all-layer vectors → website**
+test, use the existing CLI's `empathy-generate` and `empathy-extract --activate`
+commands. See [the two-command guide](empathy/README.md) for `.env` setup,
+automatic pair preparation and synthetic-only/mixed-data selection. This path
+uses all valid synthetic pairs for extraction and the existing EPITOME held-out
+split for ordering diagnostics, without a mandatory manual-review stage.
+
+For the reviewed **original → empathetic rewrite** workflow, use
+[the empathy follow-up notebook](empathy_controlled_steering.ipynb) and its
+[design/run guide](empathy/README.md). The active `original-v3` recipe keeps the
+source verbatim and generates only the empathetic target. Pair review, all-layer
+extraction and isolated website publication are separate steps. Both empathy
+notebooks share `data/synthetic/empathy/responses.sqlite3`, with one combined
+`pairs.csv` export; experiment recipes and splits remain separate.
+
 `run_experiment.py` learns a target-minus-source direction from any paired-text
 dataset, ranks every decoder layer with mean and final-token pooling on a disjoint
 holdout, saves a reusable artifact, and generates/analyzes outputs with the final

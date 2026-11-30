@@ -73,3 +73,57 @@ def publish_experiment(run,artifact,destination,base=None):
     return dict(catalog_version=catalog.version,feature=definition.id,artifact_id=artifact_id,
         vectors=model.layer_count*2,artifact_root=str(destination),
         catalog=str(destination/'catalog/qwen2_5_0_5b.json'))
+
+
+def activate_experiment(run, artifact, base=None):
+    """Switch the local catalog to a validated experiment, preserving prior artifacts.
+
+    Artifact filenames include their content hash. The catalog pointer is replaced
+    only after validation; its previous bytes are retained for rollback.
+    """
+    import os
+    base = base or Catalog.load()
+    manifest_path = base.root/'catalog/qwen2_5_0_5b.json'
+    before = manifest_path.read_bytes()
+    if Catalog.load(manifest_path,base.root).version != base.version:
+        raise ValueError('Base catalog changed before activation; reload and try again.')
+    run = Path(run)
+    with tempfile.TemporaryDirectory(prefix='activation-',dir=run) as temporary:
+        snapshot = Path(temporary)/'serving'
+        result = publish_experiment(run,artifact,snapshot,base)
+        staged = Catalog.load(result['catalog'],snapshot)
+        spec = staged.spec.model_dump(mode='json')
+        entry = next(a for a in spec['artifacts'] if a['id']==result['artifact_id'])
+        name = Path(entry['path'])
+        content_name = name.stem+'-'+entry['sha256'][:12]+name.suffix
+        target = base.root/content_name
+        if target.exists() and checksum(target)!=entry['sha256']:
+            raise ValueError('Existing content-addressed artifact has different bytes.')
+        if not target.exists():
+            fd, temp = tempfile.mkstemp(prefix='empathy-',suffix='.pt.tmp',dir=base.root)
+            os.close(fd)
+            try:
+                shutil.copyfile(snapshot/entry['path'],temp)
+                Path(temp).replace(target)
+            finally:
+                Path(temp).unlink(missing_ok=True)
+        entry['path']=content_name
+        checked = Catalog(CatalogSpec.model_validate(spec),base.root)
+        if checked.issues:
+            raise ValueError(f'Activated catalog failed validation: {checked.issues}')
+        if manifest_path.read_bytes()!=before:
+            raise ValueError('Catalog changed during activation; try again with its current version.')
+        history = manifest_path.parent/'history'
+        history.mkdir(exist_ok=True)
+        backup = history/f'qwen2_5_0_5b-{base.version}.json'
+        if not backup.exists():backup.write_bytes(before)
+        fd, temp = tempfile.mkstemp(prefix='catalog-',suffix='.json.tmp',dir=manifest_path.parent)
+        try:
+            with os.fdopen(fd,'w') as stream:
+                stream.write(json.dumps(checked.spec.model_dump(mode='json'),indent=2)+'\n')
+                stream.flush();os.fsync(stream.fileno())
+            Path(temp).replace(manifest_path)
+        finally:
+            Path(temp).unlink(missing_ok=True)
+    return dict(catalog_version=checked.version,feature=result['feature'],vectors=result['vectors'],
+                artifact=str(target),catalog=str(manifest_path),previous_catalog=str(backup))

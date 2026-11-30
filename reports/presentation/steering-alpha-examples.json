@@ -1,0 +1,125 @@
+{
+  "purpose": "Curated presentation illustration, not a benchmark or held-out quality evaluation",
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "model_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "device": "cpu",
+  "precision": "torch.float32",
+  "catalog_version": "18f7e60ebc880412bedbd937fc17c2c00cdb53905d289cb5111b7dd6fcde9562",
+  "vector_id": "qwen-formality-l4-final_token-v1",
+  "layer": 4,
+  "pooling": "final_token",
+  "scale": "raw",
+  "artifact_sha256": "0ddcf36a81e582d22c7c178c754247af65a95ebbab6b2b11d3ed788e28c3677d",
+  "task": "rewrite",
+  "system_prompt": "Rewrite the user's sentence while preserving its meaning. Return only the rewritten sentence.",
+  "decoding": "greedy",
+  "max_new_tokens": 96,
+  "controls": "Only alpha changes within each input; one feature, one layer, same vector and system prompt",
+  "runs": [
+    {
+      "input": "hey, can u send the draft by friday?",
+      "alpha": -1.0,
+      "output": "Sure, I can send the draft by Friday.",
+      "finish_reason": "stop",
+      "generated_tokens": 11
+    },
+    {
+      "input": "hey, can u send the draft by friday?",
+      "alpha": 0.0,
+      "output": "Can you send the draft by Friday?",
+      "finish_reason": "stop",
+      "generated_tokens": 9
+    },
+    {
+      "input": "hey, can u send the draft by friday?",
+      "alpha": 0.5,
+      "output": "Hey, could you please send the draft by Friday?",
+      "finish_reason": "stop",
+      "generated_tokens": 12
+    },
+    {
+      "input": "hey, can u send the draft by friday?",
+      "alpha": 1.0,
+      "output": "Hey, could you please send the draft by Friday?",
+      "finish_reason": "stop",
+      "generated_tokens": 12
+    },
+    {
+      "input": "hey, can u send the draft by friday?",
+      "alpha": 2.0,
+      "output": "Can I send the draft by Friday?",
+      "finish_reason": "stop",
+      "generated_tokens": 9
+    },
+    {
+      "input": "we gotta sort this out before we send it to the client.",
+      "alpha": -1.0,
+      "output": "\"We need to finish this before sending it to the client.\"",
+      "finish_reason": "stop",
+      "generated_tokens": 13
+    },
+    {
+      "input": "we gotta sort this out before we send it to the client.",
+      "alpha": 0.0,
+      "output": "We need to resolve this issue before sending it to the client.",
+      "finish_reason": "stop",
+      "generated_tokens": 14
+    },
+    {
+      "input": "we gotta sort this out before we send it to the client.",
+      "alpha": 0.5,
+      "output": "We must resolve this matter before sending it to the client.",
+      "finish_reason": "stop",
+      "generated_tokens": 13
+    },
+    {
+      "input": "we gotta sort this out before we send it to the client.",
+      "alpha": 1.0,
+      "output": "We must resolve this matter before sending it to the client.",
+      "finish_reason": "stop",
+      "generated_tokens": 13
+    },
+    {
+      "input": "we gotta sort this out before we send it to the client.",
+      "alpha": 2.0,
+      "output": "We must resolve this matter first before sending it to the client.",
+      "finish_reason": "stop",
+      "generated_tokens": 14
+    },
+    {
+      "input": "i can't make it today. can we move our meeting to friday?",
+      "alpha": -1.0,
+      "output": "I can't make it today. Could we move our meeting to Friday instead?",
+      "finish_reason": "stop",
+      "generated_tokens": 17
+    },
+    {
+      "input": "i can't make it today. can we move our meeting to friday?",
+      "alpha": 0.0,
+      "output": "I can't make it today. Could we move our meeting to Friday instead?",
+      "finish_reason": "stop",
+      "generated_tokens": 17
+    },
+    {
+      "input": "i can't make it today. can we move our meeting to friday?",
+      "alpha": 0.5,
+      "output": "I cannot make it today. Can we move our meeting to Friday?",
+      "finish_reason": "stop",
+      "generated_tokens": 15
+    },
+    {
+      "input": "i can't make it today. can we move our meeting to friday?",
+      "alpha": 1.0,
+      "output": "We should move our meeting to Friday.",
+      "finish_reason": "stop",
+      "generated_tokens": 9
+    },
+    {
+      "input": "i can't make it today. can we move our meeting to friday?",
+      "alpha": 2.0,
+      "output": "We can move our meeting to Friday.",
+      "finish_reason": "stop",
+      "generated_tokens": 9
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "input": "hey, can u send me the updated project plan by friday?",
+  "output": "Can you please send me the updated project plan by Friday?",
+  "applied": "Formality L11 +1.0",
+  "task": "rewrite",
+  "pooling": "final_token",
+  "layers": [
+    "11"
+  ]
+}

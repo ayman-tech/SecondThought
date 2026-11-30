@@ -1,0 +1,160 @@
+{
+  "main_slides": 15,
+  "backup_slides": 4,
+  "talk_seconds": 690,
+  "buffer_seconds": 30,
+  "slides": [
+    {
+      "slide": 1,
+      "title": "SecondThought",
+      "seconds": 15,
+      "start": "0:00",
+      "end": "0:15",
+      "notes": "MAIN TALK\nAllocated: 15s | 0:00\u20130:15\n\nWe built SecondThought around two connected questions: can a small local model help people rephrase a message, and can activation steering give us more control over how a language model writes? I will separate what our running prototype does from what our experiments have actually demonstrated.\n\nEvidence:\nreports/session07.md\nreports/session12.md"
+    },
+    {
+      "slide": 2,
+      "title": "Keep the message. Reconsider the tone.",
+      "seconds": 45,
+      "start": "0:15",
+      "end": "1:00",
+      "notes": "MAIN TALK\nAllocated: 45s | 0:15\u20131:00\n\nOur primary use case is English workplace writing: requests, feedback and disagreement that should stay clear without becoming needlessly hostile. Before this, the alternatives are manual editing, asking someone to review the message, or moving it into a separate assistant. Those are plausible alternatives, not measured market-share findings. The lab has a different user: someone investigating tone control in a running language model. We are not claiming a validated parental-control system, universal browser compatibility or a proven enterprise moderation product.\n\nEvidence:\nsecond-thought.pptx, original slide 2\nreports/session10.md\nreports/session12.md"
+    },
+    {
+      "slide": 3,
+      "title": "Two workflows. One shared core.",
+      "seconds": 50,
+      "start": "1:00",
+      "end": "1:50",
+      "notes": "MAIN TALK\nAllocated: 50s | 1:00\u20131:50\n\nThe upper path is the extension. Word-list detection happens in the page; an optional classifier check catches additional wording when the user asks. The local T5 model runs detoxify and formalize, with a value-preservation guard after each stage. Only flagged lines or selected text are rewritten, and the user can replace or undo. The lower path is the lab: a request specifies a task, prompt, feature, layer, strength and pooling. A validated catalog resolves the exact artifacts, Qwen runs with request-scoped hooks, and the response is displayed with evaluation and run metadata. Synthetic teacher generation is an offline research path, not part of every rewrite.\n\nEvidence:\nextension/api/server.py\nsrc/secondthought/t5_rewriter.py\nwebsite/api/runs.py\nsrc/secondthought/lab/interventions.py\nwebsite/api/scoring.py"
+    },
+    {
+      "slide": 4,
+      "title": "The extension offers a choice, not an automatic send",
+      "seconds": 30,
+      "start": "1:50",
+      "end": "2:20",
+      "notes": "MAIN TALK\nAllocated: 30s | 1:50\u20132:20\n\nThe extension is designed to reduce the effort of leaving the writing context. A nudge appears for relevant wording, but model rewriting is user initiated. It can operate on selected text or flagged lines, leaving the rest of the draft alone. The local service must be running; after model setup, ordinary rewriting does not need a teacher API key. We describe this as a working local prototype tested in supported scenarios, not a guarantee that every editor or website will behave identically.\n\nEvidence:\nreports/session08.md\nreports/session09.md\nreports/session12.md\nassets/session12_extension.png"
+    },
+    {
+      "slide": 5,
+      "title": "Choose feature, layer and strength",
+      "seconds": 30,
+      "start": "2:20",
+      "end": "2:50",
+      "notes": "MAIN TALK\nAllocated: 30s | 2:20\u20132:50\n\nThe lab makes interventions visible. A feature can use one or several layers, each with its own strength; different features can use different layers or share one. We expose mean and final-token extraction pooling and task/system-prompt controls. Input and slider changes trigger new generation, with revision handling to prevent old responses from overwriting new ones. Coloured tiles indicate selected features, not quality. The spider-web is a control schematic, not a measured geometric map of feature relationships.\n\nEvidence:\nreports/session12.md\nwebsite/frontend/assets/feature-controls.js\nwebsite/frontend/assets/mix-geometry.js\nassets/session12_explore.png"
+    },
+    {
+      "slide": 6,
+      "title": "Demo: rewrite, then steer",
+      "seconds": 75,
+      "start": "2:50",
+      "end": "4:05",
+      "notes": "MAIN TALK\nAllocated: 75s | 2:50\u20134:05\n\nSwitch away from slides now. Use the actual running product. Extension input suggestion: \u201cYou dumped 18 broken laptops on my desk like an idiot. Get them out of room 204 by 3 PM.\u201d Show the pill, review the returned text and values, Replace, and Undo. For the lab, use one feature/layer and keep input, task, prompt and pooling fixed; move alpha from zero to a pretested modest value. Do not promise that a particular wording will appear or improvise a destructive multi-layer setting. If a live service fails, switch immediately to a verified local recording. The linked trial video is an existing recording, but its cue points and suitability for this 75-second segment have not been verified here.\n\nEvidence:\nreports/session11.md (workplace example)\nreports/session12.md (trial-video link)\nhttps://youtu.be/AqNsEkvw-4o\n\nPresenter check:\nRecord/cue the backup; verify models are warm; hide secrets and personal drafts; test Replace/Undo on the chosen editor. Demo time is included in the 11:30 plan; allocate 45 seconds to the extension and 30 to the lab."
+    },
+    {
+      "slide": 7,
+      "title": "One small model, two learned tasks",
+      "seconds": 55,
+      "start": "4:05",
+      "end": "5:00",
+      "notes": "MAIN TALK\nAllocated: 55s | 4:05\u20135:00\n\nWe fine-tuned T5-small rather than sending extension drafts to a remote model. One checkpoint learns two tasks using explicit prefixes. The recorded joint run mixed and shuffled 120,349 pairs from ParaDetox and GYAFC for three epochs. ParaDetox was split by unique input, and 37 GYAFC evaluation sentences found in training were removed. Each task retained a separate held-out test set. A sequential ParaDetox-then-GYAFC experiment weakened detoxification, so joint mixed training was the working choice. Task separation is a property of training; the extension then runs the two prefixes in order at inference.\n\nEvidence:\nreports/session07.md \u2014 Training results\nreports/session08.md \u2014 Two-stage training results"
+    },
+    {
+      "slide": 8,
+      "title": "From paired text to a feature direction",
+      "seconds": 60,
+      "start": "5:00",
+      "end": "6:00",
+      "notes": "MAIN TALK\nAllocated: 60s | 5:00\u20136:00\n\nThis is an aligned GYAFC training pair, Entertainment_Music row 98 (one-based). The informal wording \u201cdude\u201d becomes \u201cThe man,\u201d and capitalization changes. It illustrates the formal-minus-informal contrast; it is not a claim that this particular row was included in the sampled extraction split. We pass both texts through the same frozen Qwen model and capture decoder block outputs. Each token has 896 hidden coordinates. Mean pooling averages non-padding token states; final-token pooling takes the last non-padding state. Subtract the informal representation from the formal representation and average across extraction pairs, independently at every layer and pooling choice. The all-layer formality artifact records 8,000 extraction pairs, balanced across the two GYAFC domains, and 2,000 held-out ordering pairs. This yields 48 formality directions. Token pooling and averaging paired differences are separate operations; neither is PCA. The next measured generation sweep uses the layer-11 final-token direction from this all-layer formality artifact.\n\nEvidence:\nGYAFC_Corpus/Entertainment_Music/train/{informal,formal}, line 98\nresearch/steering_experimentation/artifacts/lab_v1/qwen2_5_0_5b_formality_all_layers_v1.json\nsrc/secondthought/lab/extraction.py\n\nPresenter check:\nThe pair is an actual GYAFC training example. Do not describe schematic activations as measured coordinates."
+    },
+    {
+      "slide": 9,
+      "title": "Alpha controls the intervention, not the weights",
+      "seconds": 45,
+      "start": "6:00",
+      "end": "6:45",
+      "notes": "MAIN TALK\nAllocated: 45s | 6:00\u20136:45\n\nAlpha multiplies the selected vector before it is added to the decoder block output. Zero removes that intervention, but the model still follows its rewrite prompt. Positive alpha moves along the stored direction and negative alpha moves against it; this does not guarantee an opposite human-perceived style. The modified hidden state flows through later layers and changes next-token probabilities. Greedy decoding can therefore return the same words for several alpha values, even when activations and logits differ. No model weights are retrained. Our hooks operate on prompt-processing and generated-token positions. Multiple selected features at a layer add their weighted shifts. The next slide uses the all-layer formality artifact at layer 11 with raw scaling. Empathy uses unit-L2 scaling, so equal numeric alpha values are not comparable across these features.\n\nEvidence:\nsrc/secondthought/steering_rewriter.py \u2014 make_steering_hook\nsrc/secondthought/lab/interventions.py\nreports/presentation/steering-alpha-examples.json"
+    },
+    {
+      "slide": 10,
+      "title": "Steering changes style\u2014and can lose content",
+      "seconds": 45,
+      "start": "6:45",
+      "end": "7:30",
+      "notes": "MAIN TALK\nAllocated: 45s | 6:45\u20137:30\n\nWe now move from illustrative rewrites to a measured generation sweep. Thirty-five existing workplace development messages were each rewritten at nine alpha settings from minus 2 to plus 2, in steps of 0.5, giving 315 responses. We fixed the model, neutral rewrite prompt, greedy decoding, layer 11, final-token extraction pooling and raw formality-vector scaling. Only alpha varied. The left plot shows each message\u2019s formality score change relative to its own alpha-zero prompt-only output, then the mean over messages. The center shows cosine similarity to the original. The right shows the fraction of recognized source values preserved, micro-averaged over 45 detected values. At plus 0.5, mean formality increases by 0.065 over prompt-only. At plus 1.5, the gain reaches 0.123, but value recall drops from 86.7 to 64.4 percent, and similarity drops from 0.867 to 0.772. At plus 2, formality itself declines from its plus-1.5 mean. Shading uses 2,000 message-level bootstrap resamples; it describes variability in this small development set, not an independent held-out reliability claim. All 315 responses stopped normally; additional toxicity, repetition, lexical and timing diagnostics are saved in the full report. Similarity and recognized-value checks cannot establish preserved intent, actors or obligations. This experiment supports a style-versus-content trade-off, not a calibrated safe alpha.\n\nEvidence:\nreports/presentation/layer11-formality-sweep/manifest.json\nreports/presentation/layer11-formality-sweep/summary-by-alpha.csv\nreports/presentation/layer11-formality-sweep/responses-and-metrics.csv\nreports/presentation/layer11-formality-sweep/experiment-notes.txt\n\nPresenter check:\nAlpha zero is prompt-only, not the original text. Do not describe these 35 development inputs as an independent held-out benchmark. Layer indices are zero-based."
+    },
+    {
+      "slide": 11,
+      "title": "Held-out formalization beats copying",
+      "seconds": 45,
+      "start": "7:30",
+      "end": "8:15",
+      "notes": "MAIN TALK\nAllocated: 45s | 7:30\u20138:15\n\nThis is our cleanest held-out comparison in the talk. On GYAFC four-reference BLEU, the jointly trained T5-small scored 75.07, compared with 50.07 for returning the informal input unchanged: an absolute difference of 25 BLEU points. Separate test losses were 0.898 on ParaDetox and 1.159 on GYAFC. This supports reference-based formalization performance; it does not establish workplace sendability, empathy or robust semantic preservation. We do not have uncertainty intervals or a human-rated superiority result to attach to these numbers.\n\nEvidence:\nreports/session07.md \u2014 Held-out results"
+    },
+    {
+      "slide": 12,
+      "title": "Better averages can hide bad rewrites",
+      "seconds": 45,
+      "start": "8:15",
+      "end": "9:00",
+      "notes": "MAIN TALK\nAllocated: 45s | 8:15\u20139:00\n\nThese four numbers come from a different evaluation: a saved whole-message T5 batch on 35 workplace messages, without the live facts guard. It is a reused development set, so do not call it a held-out user test. Toxicity fell from 0.6042 to 0.0604, formality rose from 0.5581 to 0.8004, average embedding similarity was 0.9546, and 33 of 35 messages had exact extracted-value preservation. One documented error changed 2.5 percent to decimal-comma formatting, and another deleted criticism. The live value guard addresses some structured-value errors, but neither that nor similarity guarantees intent. Steering has additional repetition and role-reversal failures; newer features do not yet have validated behavioral gains.\n\nEvidence:\nwebsite/frontend/assets/eval-results.json \u2014 note and summary\nreports/session07.md \u2014 Workplace metrics snapshot\nreports/session09.md\ndocs/STEERING_INTEGRATION_REVIEW.md"
+    },
+    {
+      "slide": 13,
+      "title": "Early trials and interface iteration",
+      "seconds": 65,
+      "start": "9:00",
+      "end": "10:05",
+      "notes": "MAIN TALK\nAllocated: 65s | 9:00\u201310:05\n\nThe team reports that approximately three to four people outside the team tried the running product and that their feedback led to changes. This is early qualitative evidence, not a usability experiment with success rates. The template lists popup friction and a need for a steering explainer as feedback examples, and both resulting features exist. Their attribution to these external participants, plus what tasks participants actually performed, still needs confirmation before this slide can be presented as a completed feedback-to-change account. Do not invent quotes, percentages or time savings.\n\nEvidence:\nUser clarification in this presentation session: 3\u20134 external people tried the product\nsecond-thought.pptx \u2014 original User evidence slide\nreports/session08.md\nreports/session12.md\n\nPresenter check:\nConfirm participant tasks and which changes came from their feedback. Replace this draft wording with verified specifics before presenting."
+    },
+    {
+      "slide": 14,
+      "title": "Preserve agency, privacy and meaning",
+      "seconds": 65,
+      "start": "10:05",
+      "end": "11:10",
+      "notes": "MAIN TALK\nAllocated: 65s | 10:05\u201311:10\n\nThere are four practical limits. First, dataset access and model redistribution rights require review; source provenance and attribution are part of the workflow. Second, local extension inference, hosted lab use and remote teacher generation have different privacy boundaries, so \u201cprivate\u201d should not be an unconditional product-wide claim. Third, tone is culturally situated: a classifier can prefer one English register and misjudge dialect or direct disagreement. Fourth, models can change meaning. The user reviews the suggestion; replacement is optional and undo is available. Checks for recognized values do not protect every fact or intention. Steering strengths are experimental, and an empathetic phrase is not evidence of understanding.\n\nEvidence:\ndocs/FEATURE_EXTRACTION.md \u2014 attribution and source limitations\ndocs/STEERING_INTEGRATION_REVIEW.md\nresearch/steering_experimentation/synthetic_pipeline.py\nextension/frontend/popup.js\nreports/session10.md"
+    },
+    {
+      "slide": 15,
+      "title": "A working product. An open research question.",
+      "seconds": 20,
+      "start": "11:10",
+      "end": "11:30",
+      "notes": "MAIN TALK\nAllocated: 20s | 11:10\u201311:30\n\nWe have a working local writing assistant and a working interface for model-intervention experiments. Our strongest quantitative evidence is held-out formalization, while the workplace diagnostics and early trials remain exploratory. The next step is human-checked usefulness and controlled steering evaluation, especially for empathy. The user retains the final decision.\n\nEvidence:\nreports/session07.md\nreports/session12.md\ndata/synthetic/empathy-quick-100-v1/dataset/synthetic/summary.json"
+    },
+    {
+      "slide": 16,
+      "title": "Backup: where each direction comes from",
+      "seconds": 0,
+      "start": "11:30",
+      "end": "11:30",
+      "notes": "Q&A BACKUP \u2014 DO NOT PRESENT IN THE 12-MINUTE TALK\nAllocated: 0s | 11:30\u201311:30\n\nUse only in Q&A. Formality uses GYAFC. Fluency uses only human sentence revisions labelled fluency. Original empathy directions come from deleting annotated emotional-reaction spans from a response, and politeness contrasts delete please. These are narrow, confounded contrasts, not validated general behaviors. The new empathy artifact uses 97 automatically accepted teacher rewrite pairs, with 105 original EPITOME held-out pairs for ordering diagnostics. Those held-out examples are not used to calculate the synthetic direction, but are not an independent synthetic-genre benchmark.\n\nEvidence:\ndocs/FLUENCY_EXTRACTION.md\ndocs/FEATURE_EXTRACTION.md\ndocs/STEERING_INTEGRATION_REVIEW.md\ndata/synthetic/empathy-quick-100-v1/dataset/synthetic/summary.json"
+    },
+    {
+      "slide": 17,
+      "title": "Backup: the new empathy experiment is integrated",
+      "seconds": 0,
+      "start": "11:30",
+      "end": "11:30",
+      "notes": "Q&A BACKUP \u2014 DO NOT PRESENT IN THE 12-MINUTE TALK\nAllocated: 0s | 11:30\u201311:30\n\nUse only in Q&A. The latest quick run generated 100 pairs; 97 were accepted by automatic source-copy, numeric, format and length checks. There was no mandatory human review. The artifact was extracted across all 24 decoder layers with mean and final-token pooling and activated through the normal catalog. Mixed mode is sample-weighted pooling with the original extraction pairs, not a calibrated blend of two vectors. A new content-addressed artifact and saved previous catalog allow comparison and rollback. No independent generation-quality result is claimed.\n\nEvidence:\ndata/synthetic/empathy-quick-100-v1/dataset/synthetic/summary.json\nartifacts/catalog/qwen2_5_0_5b.json\nresearch/steering_experimentation/empathy/README.md"
+    },
+    {
+      "slide": 18,
+      "title": "Backup: four scores, four different questions",
+      "seconds": 0,
+      "start": "11:30",
+      "end": "11:30",
+      "notes": "Q&A BACKUP \u2014 DO NOT PRESENT IN THE 12-MINUTE TALK\nAllocated: 0s | 11:30\u201311:30\n\nUse only in Q&A. Metrics use the same scorer implementations as the website evaluation code. Formality is a RoBERTa ranking signal; toxicity uses Detoxify; similarity uses all-mpnet-base-v2; values use rules. Similarity and values are only displayed for Rewrite because continuation is meant to introduce content. Scores and over-time curves are diagnostic observations, not calibrated verdicts or controlled parameter sweeps.\n\nEvidence:\nwebsite/api/scoring.py\nsrc/secondthought/formality_evaluation.py\nsrc/evaluation/evaluation.py"
+    },
+    {
+      "slide": 19,
+      "title": "Backup: lexical change and role reversal",
+      "seconds": 0,
+      "start": "11:30",
+      "end": "11:30",
+      "notes": "Q&A BACKUP \u2014 DO NOT PRESENT IN THE 12-MINUTE TALK\nAllocated: 0s | 11:30\u201311:30\n\nUse in Q&A only. The client example changes \u201cneed to resolve this issue\u201d to \u201cmust resolve this matter\u201d; that changes obligation as well as vocabulary. In the draft example, plus 0.5 keeps a request to the recipient, while plus 2 changes \u201cCan you\u201d to \u201cCan I,\u201d reversing the requested actor. These examples show why a visible change is not automatically an improvement or semantic preservation. Full runs include negative alpha and several settings with identical decoded outputs.\n\nEvidence:\nreports/presentation/steering-alpha-examples.json"
+    }
+  ]
+}
