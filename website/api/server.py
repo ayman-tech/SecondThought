@@ -48,20 +48,9 @@ class FrontendFiles(StaticFiles):
         return response
 
 
-EXTENSION_FRONTEND = Path(__file__).resolve().parents[2] / "extension" / "frontend"
-LOCAL_DOWNLOAD = "/downloads/secondthought-extension.zip"
-# Where the setup page sends people. Both point at this machine until we deploy;
-# set these to the hosted package and API to switch, no code changes needed.
-# The latest GitHub release (see .github/workflows/release-extension.yml). For a
-# copy built from this checkout instead, set this to {LOCAL_DOWNLOAD}.
-RELEASE_DOWNLOAD = "https://github.com/ayman-tech/SecondThought/releases/latest/download/secondthought-extension.zip"
-EXTENSION_DOWNLOAD_URL = os.getenv("SECONDTHOUGHT_EXTENSION_DOWNLOAD_URL", RELEASE_DOWNLOAD)
+# The extension's local service, which the Community page checks is running.
+# Points at this machine until we deploy; set it to switch, no code changes needed.
 EXTENSION_API_URL = os.getenv("SECONDTHOUGHT_EXTENSION_API_URL", "http://127.0.0.1:8000")
-# Where the one-command installers live (scripts/install.ps1 and install.sh).
-INSTALLER_BASE_URL = os.getenv(
-    "SECONDTHOUGHT_INSTALLER_BASE_URL",
-    "https://raw.githubusercontent.com/ayman-tech/SecondThought/master/scripts",
-)
 TERMINAL = {"completed", "cancelled", "error"}
 # The public lab exposes a subset of the research catalog.
 HOME_STEERING_FEATURES = ("formality", "fluency", "empathy", "politeness")
@@ -73,23 +62,8 @@ PAGES = {
 }
 
 
-# Short install steps that go inside the zip, shared with the GitHub release build.
-INSTALL_NOTE = EXTENSION_FRONTEND.parent / "HOW TO INSTALL.txt"
-
-
-def extension_zip() -> bytes:
-    """The Chrome extension as a zip, built from extension/frontend so it's never stale."""
-    buffer = io.BytesIO()
-    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
-        for path in sorted(EXTENSION_FRONTEND.rglob("*")):
-            if path.is_file():
-                archive.write(path, Path("SecondThought") / path.relative_to(EXTENSION_FRONTEND))
-        archive.write(INSTALL_NOTE, "SecondThought/HOW TO INSTALL.txt")
-    return buffer.getvalue()
-
-
-# Double-click setup files, so nobody has to open a terminal.
-SCRIPTS = EXTENSION_FRONTEND.parents[1] / "scripts"
+# Double-click setup files, the only downloads the Community page offers.
+SCRIPTS = Path(__file__).resolve().parents[2] / "scripts"
 WINDOWS_SETUP = "/downloads/SecondThought-Setup-Windows.cmd"
 MAC_SETUP = "/downloads/SecondThought-Setup-macOS.zip"
 
@@ -346,9 +320,7 @@ def create_app(service=None, *, service_factory=None, scorer_factory=None) -> Fa
                         if page == 'steering' else [],
                     steering_features=[get_catalog().features[key].label for key in HOME_STEERING_FEATURES]
                     if page == "home" else [],
-                    extension_download_url=EXTENSION_DOWNLOAD_URL,
                     extension_api_url=EXTENSION_API_URL,
-                    installer_base_url=INSTALLER_BASE_URL,
                     navigation=[(key, path, label) for key, (path, label, _) in PAGES.items()],
                 ),
             )
@@ -366,16 +338,6 @@ def create_app(service=None, *, service_factory=None, scorer_factory=None) -> Fa
     for old_path, target in (("/steering", "/explore"),
                              ("/extension", "/community"), ("/about", "/community")):
         app.add_api_route(old_path, redirect_handler(target), include_in_schema=False)
-
-    @app.get(LOCAL_DOWNLOAD, include_in_schema=False)
-    async def download_extension():
-        if not (EXTENSION_FRONTEND / "manifest.json").is_file():
-            raise HTTPException(404, "The extension folder isn't in this checkout.")
-        return Response(
-            extension_zip(),
-            media_type="application/zip",
-            headers={"Content-Disposition": 'attachment; filename="secondthought-extension.zip"'},
-        )
 
     @app.get(WINDOWS_SETUP, include_in_schema=False)
     async def windows_setup():
