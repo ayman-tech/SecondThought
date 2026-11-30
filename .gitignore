@@ -43,3 +43,7 @@ research/steering_experimentation/artifacts/fluency_generation_smoke.json
 # Local synthetic empathy activation snapshots (original artifacts stay versioned).
 artifacts/catalog/history/
 artifacts/qwen2_5_0_5b_empathy_synthetic_*.pt
+
+# Local presentation decks, previews and working assets.
+*.pptx
+/reports/presentation/
