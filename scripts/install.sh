@@ -9,7 +9,7 @@
 # Optional, set before running:
 #   SECONDTHOUGHT_HOME   where to install (default: ~/SecondThought)
 #   SECONDTHOUGHT_MODEL  path to the both-t5 model folder or its .zip
-#                        (otherwise it's downloaded from Hugging Face, or the latest release)
+#                        (otherwise it's downloaded from Hugging Face)
 #   SECONDTHOUGHT_MODEL_REPO  the Hugging Face repo to download it from (see get_model.py)
 set -eu
 
@@ -62,7 +62,7 @@ unset VIRTUAL_ENV  # always use SecondThought's own environment
 (cd "$DIR" && uv sync --extra evaluation)
 note "Done."
 
-# 4. The rewriting model: Hugging Face first, then the GitHub release.
+# 4. The rewriting model, from Hugging Face.
 step "Checking for the rewriting model"
 if [ -f "$MODEL_DIR/model.safetensors" ]; then
     note "Found models/both-t5."
@@ -78,7 +78,7 @@ elif [ -n "${SECONDTHOUGHT_MODEL:-}" ] && [ -e "$SECONDTHOUGHT_MODEL" ]; then
         warn "Couldn't find model.safetensors in $SECONDTHOUGHT_MODEL. Copy the both-t5 folder to $MODEL_DIR yourself."
     fi
 else
-    # Hugging Face first, then the GitHub release (scripts/get_model.py).
+    # Downloaded from Hugging Face by scripts/get_model.py.
     if ! (cd "$DIR" && uv run python scripts/get_model.py); then
         warn "Couldn't download the model. Check your internet connection and run the setup again,"
         warn "or copy a both-t5 model folder to"

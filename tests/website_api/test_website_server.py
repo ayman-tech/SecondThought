@@ -283,20 +283,6 @@ def test_active_generation_cancels_before_replacement_starts():
     asyncio.run(scenario())
 
 
-def test_extension_download_is_a_loadable_zip():
-    import io
-    import zipfile
-
-    with TestClient(create_app(FakeService())) as client:
-        response = client.get("/downloads/secondthought-extension.zip")
-        assert response.status_code == 200
-        assert response.headers["content-type"] == "application/zip"
-        names = zipfile.ZipFile(io.BytesIO(response.content)).namelist()
-        assert "SecondThought/manifest.json" in names
-        assert "SecondThought/content.js" in names
-        assert "SecondThought/HOW TO INSTALL.txt" in names
-
-
 def test_setup_files_download_ready_to_double_click():
     import io
     import zipfile
@@ -362,7 +348,7 @@ def test_task_prompt_and_larger_budgets_reach_worker_and_completed_metadata(task
         assert result['max_new_tokens'] == 512
 
 
-def test_install_section_links_the_installers_and_the_zip():
+def test_install_section_offers_only_the_setup_files():
     import re
 
     from jinja2 import Environment, FileSystemLoader
@@ -371,17 +357,17 @@ def test_install_section_links_the_installers_and_the_zip():
 
     with TestClient(create_app(FakeService())) as client:
         served = client.get("/community").text
-    # A server started before a pull renders the page without these addresses;
+        # The old extension zip is gone; people download a setup file instead.
+        assert client.get("/downloads/secondthought-extension.zip").status_code == 404
+    # A server started before a pull renders the page without its context;
     # the links must still work, never fall back to an empty href (which saves the page).
     stale = Environment(loader=FileSystemLoader(str(FRONTEND))).get_template("community.html").render(
         page="community", title="Community", description="", navigation=[]
     )
-    base = "https://raw.githubusercontent.com/ayman-tech/SecondThought/master/scripts"
     for html in (served, stale):
-        release = "https://github.com/ayman-tech/SecondThought/releases/latest/download/secondthought-extension.zip"
-        assert re.findall(r'class="zip-link" href="([^"]*)"', html) == [release]
         assert re.findall(r'setup-button" href="([^"]*)"', html) == ["/downloads/SecondThought-Setup-Windows.cmd"] * 2
         assert 'data-mac="/downloads/SecondThought-Setup-macOS.zip"' in html
         assert re.findall(r'landing-outline" href="([^"]*)"', html) == ["#install"]
-        assert f'data-copy="irm {base}/install.ps1 | iex"' in html
-        assert f'data-copy="curl -fsSL {base}/install.sh | sh"' in html
+        # Developer instructions live on the wiki, not on this page.
+        assert "install.ps1" not in html and "zip-link" not in html
+        assert "https://github.com/ayman-tech/SecondThought/wiki" in html

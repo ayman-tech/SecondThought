@@ -1,11 +1,11 @@
-# Publishes the Chrome extension as a GitHub release.
+# Publishes the SecondThought setup files as a GitHub release.
 #
 # Bump "version" in extension/frontend/manifest.json, merge, then tag:
-#   git tag extension-v0.4.0 && git push origin extension-v0.4.0
+#   git tag extension-v0.5.0 && git push origin extension-v0.5.0
 #
-# The release gets secondthought-extension.zip (one SecondThought folder plus
-# the install note), both installers and the double-click setup files. The website's download button points
-# at releases/latest, so it always serves the newest one.
+# The release has just the two double-click setup files, one for Windows and
+# one for Mac, so nobody has to pick between packages. Developer instructions
+# live on the wiki.
 name: Release extension
 
 on:
@@ -30,15 +30,9 @@ jobs:
             exit 1
           fi
 
-      - name: Package the extension
+      - name: Package the setup files
         run: |
-          mkdir -p dist/SecondThought
-          cp -R extension/frontend/. dist/SecondThought/
-          cp "extension/HOW TO INSTALL.txt" dist/SecondThought/
-          cd dist && zip -qr secondthought-extension.zip SecondThought
-
-      - name: Package the double-click setup files
-        run: |
+          mkdir dist
           cp scripts/SecondThought-Setup-Windows.cmd dist/
           cp scripts/SecondThought-Setup-macOS.command "dist/SecondThought Setup.command"
           chmod +x "dist/SecondThought Setup.command"
@@ -46,11 +40,14 @@ jobs:
 
       - uses: softprops/action-gh-release@v2
         with:
-          name: SecondThought extension ${{ github.ref_name }}
-          generate_release_notes: true
+          name: SecondThought ${{ github.ref_name }}
+          body: |
+            **Download the setup file for your computer and double-click it.** It installs everything and adds **Start SecondThought** to your Desktop.
+
+            - **Windows:** `SecondThought-Setup-Windows.cmd`. If Windows says it protected your PC, click **More info**, then **Run anyway**.
+            - **Mac:** `SecondThought-Setup-macOS.zip`. Unzip it and double-click **SecondThought Setup**. If macOS won't open it, go to **System Settings → Privacy & Security** and click **Open Anyway**.
+
+            Developers: see the [wiki](https://github.com/ayman-tech/SecondThought/wiki).
           files: |
-            dist/secondthought-extension.zip
             dist/SecondThought-Setup-Windows.cmd
             dist/SecondThought-Setup-macOS.zip
-            scripts/install.ps1
-            scripts/install.sh

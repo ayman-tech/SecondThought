@@ -8,7 +8,7 @@
 # Optional, set before running:
 #   $env:SECONDTHOUGHT_HOME   where to install (default: ~\SecondThought)
 #   $env:SECONDTHOUGHT_MODEL  path to the both-t5 model folder or its .zip
-#                             (otherwise it's downloaded from Hugging Face, or the latest release)
+#                             (otherwise it's downloaded from Hugging Face)
 #   $env:SECONDTHOUGHT_MODEL_REPO  the Hugging Face repo to download it from (see get_model.py)
 
 $ErrorActionPreference = "Stop"
@@ -69,7 +69,7 @@ Push-Location $Dir
 try { uv sync --extra evaluation; Check "Installing packages" } finally { Pop-Location }
 Note "Done."
 
-# 4. The rewriting model: Hugging Face first, then the GitHub release.
+# 4. The rewriting model, from Hugging Face.
 Step "Checking for the rewriting model"
 if (Test-Path (Join-Path $ModelDir "model.safetensors")) {
     Note "Found models\both-t5."
@@ -83,7 +83,7 @@ if (Test-Path (Join-Path $ModelDir "model.safetensors")) {
     if (Test-Path (Join-Path $ModelDir "model.safetensors")) { Note "Copied the model into models\both-t5." }
     else { Warn "Couldn't find model.safetensors in $env:SECONDTHOUGHT_MODEL. Copy the both-t5 folder to $ModelDir yourself." }
 } else {
-    # Hugging Face first, then the GitHub release (scripts/get_model.py).
+    # Downloaded from Hugging Face by scripts/get_model.py.
     Push-Location $Dir
     try { uv run python scripts/get_model.py } finally { Pop-Location }
     if ($LASTEXITCODE -ne 0) {
