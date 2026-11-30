@@ -112,11 +112,11 @@ We scored all responses with the evaluators defined above. Value recall below is
 | +1.5 | 0.8366 | +0.1230 | 0.7715 | 0.0843 | 64.4% |
 | +2 | 0.8000 | +0.0865 | 0.7155 | 0.0359 | 57.8% |
 
-![Layer-11 sweep: formality gain, similarity and recognized-value recall versus alpha](../presentation/steering-layer11-slide-metrics.png)
+![Layer-11 sweep: formality gain, similarity and recognized-value recall versus alpha](images/formality-alpha-sweep.png)
 
 **The sweep demonstrates a style–content trade-off.** At +0.5, mean formality increased by 0.0647 over prompt-only, with a 95% bootstrap interval of [0.0259, 0.1085]. At +1.5 the gain reached 0.1230, but value recall fell to 64.4% and similarity to 0.7715. At +2, formality also declined. Shading uses 2,000 message-level bootstrap resamples; it describes variation across these development messages, not generalization to new users or domains.
 
-All 315 responses stopped normally, without empty outputs, output-limit stops or repeated word trigrams. That operational success did not prevent content loss. We cannot infer a safe alpha range or optimal layer from this experiment. [Full outputs, settings and diagnostics](../presentation/layer11-formality-sweep/experiment-notes.txt) support reproduction.
+All 315 responses stopped normally, without empty outputs, output-limit stops or repeated word trigrams. That operational success did not prevent content loss. We cannot infer a safe alpha range or optimal layer from this experiment. [Full outputs, settings and diagnostics](../evaluation/layer11-formality-sweep/experiment-notes.txt) support reproduction.
 
 Failures extend beyond structured values: a rewrite can change who should act, remove criticism or strengthen “could” into “must.” Earlier strong multi-layer settings produced repetition. Fluency, empathy and politeness have integration checks but no controlled held-out generation benchmark establishing reliable gains. Transfer to answering, summarization and continuation is also unestablished.
 
