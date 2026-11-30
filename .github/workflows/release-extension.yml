@@ -1,7 +1,7 @@
 # Publishes the Chrome extension as a GitHub release.
 #
 # Bump "version" in extension/frontend/manifest.json, merge, then tag:
-#   git tag extension-v0.3.0 && git push origin extension-v0.3.0
+#   git tag extension-v0.4.0 && git push origin extension-v0.4.0
 #
 # The release gets secondthought-extension.zip (one SecondThought folder plus
 # the install note), both installers and the double-click setup files. The website's download button points

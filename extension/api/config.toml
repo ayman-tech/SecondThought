@@ -11,8 +11,8 @@ max_input_tokens = 128
 max_new_tokens = 128
 num_beams = 4
 # Keep a sentence as it was if a step drops or changes a number, date, amount,
-# etc. On the 35 workplace messages this takes critical-value recall from
-# 93% to 100% at no noticeable cost.
+# etc. ("12" -> "twelve" counts as a change). On the 35 workplace messages this
+# takes critical-value recall from 93% to 100%.
 facts_guard = true
 
 # Steps run in order on every sentence. both-t5 (train_both.ipynb) is one
@@ -28,9 +28,6 @@ prefix = "detoxify: "
 name = "formal"
 model_dir = "models/both-t5"
 prefix = "formalize: "
-
-# To go back to the separate single-task models, point the steps at
-# models/t5-small-paradetox and models/t5-small-gyafc-formal instead.
 
 # Tone check behind the "Check tone?" pill (POST /check). Only runs when the
 # user asks, never per keystroke. Swap the models here to experiment.

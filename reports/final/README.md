@@ -28,7 +28,7 @@ uv run --locked --extra evaluation python scripts/get_model.py
 uv run --locked --extra evaluation python -m extension.api.server
 ```
 
-Check [the extension API](http://127.0.0.1:8000/health) for `"status": "ok"`. Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select `extension/frontend/`. Open the extension popup and paste a draft to try a rewrite. If the model download fails, place the exported `both-t5` model and tokenizer files in `models/both-t5/`. See the [extension setup guide](../../extension/README.md) for details.
+Check [the extension API](http://127.0.0.1:8000/health) for `"status": "ok"`. Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select `extension/frontend/`. Open the extension popup and paste a draft to try a rewrite, or type `This stupid invoice for $4,500 is due on March 3.` in a Gmail draft and click the **SecondThought?** bubble. If the model download fails, place the exported `both-t5` model and tokenizer files in `models/both-t5/`. Without a terminal, the double-click setup files on the [latest release](https://github.com/ayman-tech/SecondThought/releases/latest) do all of this. See the [extension setup guide](../../extension/README.md) for details.
 
 ## Reproducibility
 

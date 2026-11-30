@@ -15,9 +15,24 @@ from datetime import UTC, datetime
 from pathlib import Path
 from time import perf_counter
 
-from evaluation.evaluation import critical_value_metrics
+from evaluation.evaluation import critical_value_metrics, extract_critical_values
 from .inference_from_jsonl import validate_model_files
 from .rewriter import RewriteResult
+
+def keeps_values(before: str, after: str) -> bool:
+    """True if every number, date, amount and the like in `before` survives in
+    `after`, written the same way.
+
+    The evaluation counts "12" and "twelve" as the same value, which is right for
+    scoring. The extension promises to keep facts as written, so here the
+    original text ("12") must still be there too. Case is ignored, because
+    the formalizer capitalizes ("friday" -> "Friday").
+    """
+    if not critical_value_metrics(before, after)["critical_value_exact"]:
+        return False
+    after_lower = after.lower()
+    return all(value.raw.lower() in after_lower for value in extract_critical_values(before))
+
 
 # Both models were trained on single sentences, so messages are split first.
 SENTENCE_BREAK = re.compile(r"(?<=[.!?])\s+")
@@ -220,11 +235,11 @@ class T5Rewriter:
         if not all(outputs):
             raise RuntimeError(f"The {step.name} model returned an empty rewrite")
         if self.facts_guard:
-            # Numbers, dates, amounts and the like must survive every step. If a
-            # step drops or changes one (e.g. "2.5%" -> "2,5%"), keep that
-            # sentence as it was before the step.
+            # Numbers, dates, amounts and the like must survive every step as
+            # written. If a step drops or changes one ("2.5%" -> "2,5%", "12" ->
+            # "twelve"), keep that sentence as it was before the step.
             outputs = [
-                after if critical_value_metrics(before, after)["critical_value_exact"] else before
+                after if keeps_values(before, after) else before
                 for before, after in zip(sentences, outputs, strict=True)
             ]
         return outputs

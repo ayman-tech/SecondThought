@@ -87,7 +87,8 @@ if (Test-Path (Join-Path $ModelDir "model.safetensors")) {
     Push-Location $Dir
     try { uv run python scripts/get_model.py } finally { Pop-Location }
     if ($LASTEXITCODE -ne 0) {
-        Warn "Couldn't download the model. Copy the both-t5 folder (ask the team) to"
+        Warn "Couldn't download the model. Check your internet connection and run the setup again,"
+        Warn "or copy a both-t5 model folder to"
         Warn "  $ModelDir"
     }
 }
