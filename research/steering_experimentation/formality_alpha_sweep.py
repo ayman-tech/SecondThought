@@ -90,7 +90,7 @@ def score(out):
     rows=read_rows(out/'generations.jsonl')
     manifest=json.loads((out/'manifest.json').read_text())
     assert len(rows)==manifest['expected_generations'], 'Finish generation before scoring'
-    assert len({(r['id'],r['alpha']) for r in rows})==len(rows)
+    assert len({(r['id'],r.get('layer',11),r['alpha']) for r in rows})==len(rows)
     # Keep learned evaluators off the generation device and batch the toxicity model
     # explicitly: its wrapper otherwise puts the entire text list in one batch.
     torch.set_num_threads(4)
@@ -106,29 +106,50 @@ def score(out):
             similarity=getattr(similarity._model[0].auto_model.config,'_commit_hash',None)),
         device='cpu',value_check='evaluation.evaluation.critical_value_metrics',
         notes='Diagnostic model scores; no calibrated guarantee of meaning preservation'),indent=2)+'\n')
+    # Cache identical source/output pairs across layers and strengths. The cache
+    # is bound to the evaluator implementation and model revisions.
+    cache_binding=hashlib.sha256((out/'scorers.json').read_bytes()+Path(__file__).read_bytes()).hexdigest()
+    cache_path=out/'pair-metrics-cache.jsonl'
+    cache={r['key']:r['metrics'] for r in read_rows(cache_path)}
+    pair_key=lambda row: hashlib.sha256(json.dumps([cache_binding,row['original_text'],row['rewritten_text']],ensure_ascii=False).encode()).hexdigest()
     scored=[]
     for start in range(0,len(rows),16):
         chunk=rows[start:start+16]
-        base=evaluate_records(chunk,toxicity_scorer=toxicity,similarity_scorer=similarity)
-        formal=evaluate_formality_records(chunk,formality_scorer=formality)
-        for row,b,f in zip(chunk,base,formal,strict=True):
+        unknown={pair_key(row):row for row in chunk if pair_key(row) not in cache}
+        nonempty=[(key,row) for key,row in unknown.items() if row['rewritten_text'].strip()]
+        if nonempty:
+            batch=[row for _,row in nonempty]
+            base=evaluate_records(batch,toxicity_scorer=toxicity,similarity_scorer=similarity)
+            formal=evaluate_formality_records(batch,formality_scorer=formality)
+            for (key,_),b,f in zip(nonempty,base,formal,strict=True):cache[key]=b|f
+        for key,row in unknown.items():
+            if not row['rewritten_text'].strip():
+                cache[key]=evaluate_records([row])[0] | dict(formality_original=None,formality_rewritten=None,
+                    formality_gain=None,formality_min_sentence=None,formality_min_sentence_text='',formality_sentence_scores='[]',
+                    register_marker_count=0,register_markers='[]',toxicity_original=None,toxicity_rewritten=None,
+                    toxicity_reduction=None,toxicity_relative_reduction=None,semantic_similarity=None)
+        if unknown:
+            with cache_path.open('a') as stream:
+                for key in unknown:stream.write(json.dumps(dict(key=key,metrics=cache[key]),ensure_ascii=False)+'\n')
+        for row in chunk:
+            metrics=cache[pair_key(row)]
             words=re.findall(r'\w+',row['rewritten_text'].lower())
             grams=[tuple(words[i:i+3]) for i in range(max(0,len(words)-2))]
-            scored.append(row | b | f | dict(
-                register_marker_free=f['register_marker_count']==0,
-                formality_gain_positive=f['formality_gain']>0,
+            scored.append(row | metrics | dict(
+                register_marker_free=metrics['register_marker_count']==0,
+                formality_gain_positive=None if metrics['formality_gain'] is None else metrics['formality_gain']>0,
                 repeated_trigram_fraction=1-len(set(grams))/len(grams) if grams else 0.,
-                truncated=row['finish_reason']=='length',
-                empty_response=not row['rewritten_text'].strip()))
+                truncated=row['finish_reason']=='length',empty_response=not row['rewritten_text'].strip()))
         print(f'Scored {len(scored)}/{len(rows)}',flush=True)
     baseline={r['id']:r for r in scored if r['alpha']==0}
     for row in scored:
         control=baseline[row['id']]
-        row.update(formality_vs_prompt_only=row['formality_rewritten']-control['formality_rewritten'],
-            similarity_vs_prompt_only=row['semantic_similarity']-control['semantic_similarity'],
-            toxicity_vs_prompt_only=row['toxicity_rewritten']-control['toxicity_rewritten'],
+        delta=lambda key: None if row[key] is None or control[key] is None else row[key]-control[key]
+        row.update(formality_vs_prompt_only=delta('formality_rewritten'),
+            similarity_vs_prompt_only=delta('semantic_similarity'),
+            toxicity_vs_prompt_only=delta('toxicity_rewritten'),
             changed_from_prompt_only=row['rewritten_text']!=control['rewritten_text'],
-            formality_above_prompt_only=row['formality_rewritten']>control['formality_rewritten'])
+            formality_above_prompt_only=None if delta('formality_rewritten') is None else delta('formality_rewritten')>0)
     (out/'scored.jsonl').write_text(''.join(json.dumps(r,ensure_ascii=False)+'\n' for r in scored))
     save_csv(out/'responses-and-metrics.csv',scored)
 

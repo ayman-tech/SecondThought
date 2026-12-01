@@ -21,9 +21,9 @@ The extension detects candidate wording through local word lists and patterns. A
 
 The website's Explore page runs Qwen2.5-0.5B-Instruct. It exposes **formality, fluency, empathy and politeness**, each across 24 decoder blocks and two extraction-pooling choices: 192 direction selections. Features can use different layers and strengths, or share a layer. A spider-web control adjusts strengths; layer colours identify features rather than imply quality.
 
-![Steering Lab rewriting an informal request for an updated project plan, with formality applied at layer 11](images/steering-lab-response.png)
+![Steering Lab rewriting a message about coming to the office in unpleasant weather, with the active formality direction shown as L11 +1.6](images/steering-lab-response.png)
 
-*Lab demonstration: formality at layer 11, α = +1.0, final-token pooling. The generated rewrite expands “u” to “you” and adds “please”; this single example illustrates the interface, not aggregate effectiveness.*
+*Lab demonstration: a weather-related workplace message rewritten with mean pooling and the displayed active direction Formality L11 +1.6. This user-provided interface example is separate from the final-token evaluation below and does not establish aggregate effectiveness.*
 
 ```mermaid
 flowchart TD

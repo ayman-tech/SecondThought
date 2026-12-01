@@ -47,3 +47,6 @@ artifacts/qwen2_5_0_5b_empathy_synthetic_*.pt
 # Local presentation decks, previews and working assets.
 *.pptx
 /reports/presentation/
+/presentation/
+/evaluation/
+/reports/evaluation/
