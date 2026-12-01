@@ -52,3 +52,6 @@ artifacts/qwen2_5_0_5b_empathy_synthetic_*.pt
 # Local evaluation runs and capture metadata (report figures stay versioned).
 /evaluation/
 /reports/evaluation/
+
+# Promoted empathy runtime artifact
+!artifacts/qwen2_5_0_5b_empathy_synthetic_quick-100-v1-657df24ca8a5.pt
