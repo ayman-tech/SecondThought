@@ -9,8 +9,8 @@ The current demo runs locally at [http://127.0.0.1:8001/](http://127.0.0.1:8001/
 Install [Git](https://git-scm.com/) and [uv](https://docs.astral.sh/uv/getting-started/installation/). Internet access is needed for the initial dependency and model downloads. The local demo needs no API key or GPU.
 
 ```bash
-git clone https://github.com/ayman-tech/second-thought.git
-cd second-thought
+git clone https://github.com/ayman-tech/SecondThought.git
+cd SecondThought
 uv python install 3.12
 uv sync --python 3.12 --locked --extra evaluation
 uv run --locked --extra evaluation python -m website.api.check_setup

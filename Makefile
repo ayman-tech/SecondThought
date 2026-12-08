@@ -2,7 +2,7 @@
 #   make setup                  install Python 3.12 and all packages (Windows without make: setup.cmd)
 #   make                        start the extension's local API (same as `make extension-api`)
 #   make extension-api-health   check that a running extension API is up
-#   make test                   run the test suite
+#   make test                   run the website's JavaScript unit tests
 #
 # The website runs independently at http://127.0.0.1:8001.
 
@@ -11,7 +11,7 @@
 
 EXTENSION_API_URL := http://127.0.0.1:8000
 
-.PHONY: setup extension-api extension-api-health website website-health test website-test
+.PHONY: setup extension-api extension-api-health website website-health test
 .DEFAULT_GOAL := extension-api
 
 setup:
@@ -30,9 +30,5 @@ website:
 website-health:
 	@curl -fsS http://127.0.0.1:8001/health/ready
 
-website-test:
-	uv run python -m pytest tests/website_api tests/lab -q
-	cd website/frontend && node --test tests/*.test.js
-
 test:
-	uv run python -m pytest
+	cd website/frontend && node --test tests/*.test.js

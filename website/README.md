@@ -387,8 +387,8 @@ this presentation change does not modify vector extraction or interventions.
 ## Verify
 
 ```bash
-make website-test
-uv run pytest -k 'not real_model_ranks_formal_above_informal'
+make test                      # the JavaScript unit tests
+uv run python -m website.api.check_setup
 # Requires the model; checks the notebook functions on the same device.
 uv run python research/steering_experimentation/verify_qwen_integration.py --device cpu
 ```

@@ -20,7 +20,7 @@ change is explicitly shown. They do not require activating a virtual environment
 ## 1. Get the correct code
 
 ```bash
-git clone https://github.com/ayman-tech/second-thought.git SecondThought
+git clone https://github.com/ayman-tech/SecondThought.git
 cd SecondThought
 ```
 
