@@ -127,7 +127,7 @@ or fluency vectors have been extracted or published by this change.
 ## Verification
 
 ```bash
-uv run pytest tests/lab tests/website_api
+uv run python -m website.api.check_setup
 node --test website/frontend/tests/*.test.js
 # Start the website first; verifies actual Qwen routing and baseline isolation.
 uv run python research/steering_experimentation/verify_multifeature_api.py \

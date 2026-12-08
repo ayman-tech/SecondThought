@@ -47,7 +47,7 @@ PYTHONPATH=src python -m secondthought.add_formality research/steering_experimen
     research/outputs/formality/paradetox_activation_steering_evaluated_formality.csv --original-column toxic --rewritten-column generated
 ```
 
-Tests: `PYTHONPATH=src pytest tests`. They use a fake scorer; the one real-model test is skipped if `transformers` isn't installed.
+To check the scorer without a model, run `add_formality` with `--no-model`, as above: it adds only the rule-based register markers.
 
 ## Label-mapping check
 
