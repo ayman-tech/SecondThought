@@ -5,8 +5,8 @@ those live in `research/`.
 
 | File | Loaded by | Made by |
 | --- | --- | --- |
-| `qwen2_5_0_5b_gyafc_formality_directions.pt` | `src/secondthought/steering_rewriter.py` | `research/steering_experimentation/activation_steering.ipynb` |
-| `qwen2_5_0_5b_paradetox_directions.pt` | `src/secondthought/steering_rewriter.py` | `research/steering_experimentation/paradetox_hidden_states.ipynb` |
+| `qwen2_5_0_5b_gyafc_formality_directions.pt` | `src/secondthought/steering_rewriter.py` | [GYAFC steering notebook](../research/steering_experimentation/historical/activation_steering.ipynb) |
+| `qwen2_5_0_5b_paradetox_directions.pt` | `src/secondthought/steering_rewriter.py` | [ParaDetox extraction notebook](../research/steering_experimentation/historical/paradetox_hidden_states.ipynb) |
 | `qwen2_5_0_5b_formality_all_layers_v1.pt` | Checked lab catalog | `research/steering_experimentation/extract_lab_vectors.py` |
 | `qwen2_5_0_5b_detoxification_all_layers_v1.pt` | Checked lab catalog | Same extraction profile, saved ParaDetox split |
 | `catalog/qwen2_5_0_5b.json` | `secondthought.lab.catalog` | `research/steering_experimentation/promote_lab_catalog.py` |

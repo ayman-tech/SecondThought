@@ -1,10 +1,9 @@
 """Local HTTP API exposing the existing rewriter to the Chrome extension.
 
 The rewriter, config, and prompt all come from the core package; this module
-only adds HTTP plumbing. By default it runs our local T5 models
-(extension/api/config.toml, next to this file); set
-SECONDTHOUGHT_CONFIG=config/default.toml to use OpenAI, in which case the API
-key stays in the server's environment.
+only adds HTTP plumbing. It runs our local T5 models, set up in
+extension/api/config.toml next to this file; SECONDTHOUGHT_CONFIG points it
+at another config.
 
 Run it from the repo root with `python -m extension.api.server` (or `make`).
 """

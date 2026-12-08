@@ -1,172 +1,55 @@
-# Model-agnostic activation steering
+# Steering experimentation
 
-For the website's pinned Qwen catalog pipeline, use `extract_lab_vectors.py`
-and `promote_lab_catalog.py`. Fluency now uses that same all-layer pipeline;
-see [dataset preparation and reproduction](../../docs/FLUENCY_EXTRACTION.md).
-The [expanded feature pipeline](../../docs/FEATURE_EXTRACTION.md) adds pinned
-adapters for simplification, conciseness, empathy and politeness using the same
-mean-difference extraction and catalog publication workflow.
-The general research runner below produces separate experimental artifacts.
+Start with the [final report](../../reports/final/report.md#33-synthetic-workplace-benchmark) for the results and the [frozen benchmark dataset](../../data/workplace_eval/formality-synthetic-v1.jsonl) for the 40 development and 119 test messages. The website runs Qwen activation steering. The browser extension runs the separate, fine-tuned T5 rewrite service.
 
-For configurable synthetic low/high pairs, use the
-[synthetic experiment workbench](../../docs/SYNTHETIC_EXPERIMENTS.md). It plans
-scenario splits, generates or imports teacher responses, prepares pairs, extracts
-all layers, and publishes an isolated catalog for website testing.
+## How the website uses steering
 
-Start the current feature-by-feature experiment with
-[the empathy notebook](empathy_synthetic_steering.ipynb): a fixed empathy contrast,
-50 fixed original messages, teacher-generated empathetic rewrites, pair review,
-JSONL/CSV export, all-layer extraction, and an isolated website catalog. The source
-is checked verbatim; these are parallel rewrites, not prompt/reply pairs. Exact
-teacher prompts from the earlier three-pair pilot can be reused with provenance.
-Set the teacher model and credentials before running its generation cell. It does
-not generate paid teacher calls until the generation cell is run. The final cells
-load Qwen to extract 48 vectors and print commands for the test website on port
-8004, while preserving the normal serving catalog.
+1. The Explore page sends the input, task and selected vector strengths to `POST /api/v2/lab/runs/stream`. [Frontend](../../website/frontend/assets/steering.js) · [API](../../website/api/server.py)
+2. The backend resolves the vector IDs through the [Qwen runtime catalog](../../artifacts/catalog/qwen2_5_0_5b.json). The catalog points at the versioned tensors in the repository's root [artifacts directory](../../artifacts/README.md).
+3. [ExploreRewriter](../../website/api/layers.py) runs frozen Qwen2.5-0.5B-Instruct. The [steering hooks](../../src/secondthought/lab/interventions.py) add the selected vectors, scaled by alpha, to the chosen decoder blocks for that request. Alpha zero leaves the activations unchanged and still runs the rewrite prompt.
 
-For the quickest **100 synthetic empathy pairs → all-layer vectors → website**
-test, use the existing CLI's `empathy-generate` and `empathy-extract --activate`
-commands. See [the two-command guide](empathy/README.md) for `.env` setup,
-automatic pair preparation and synthetic-only/mixed-data selection. This path
-uses all valid synthetic pairs for extraction and the existing EPITOME held-out
-split for ordering diagnostics, without a mandatory manual-review stage.
+The website reads the root catalog and its tensors at runtime. The notebooks and scripts here produce, verify or evaluate those assets offline. For a fresh checkout, use the [website setup](../../website/README.md#run).
 
-For the reviewed **original → empathetic rewrite** workflow, use
-[the empathy follow-up notebook](empathy_controlled_steering.ipynb) and its
-[design/run guide](empathy/README.md). The active `original-v3` recipe keeps the
-source verbatim and generates only the empathetic target. Pair review, all-layer
-extraction and isolated website publication are separate steps. Both empathy
-notebooks share `data/synthetic/empathy/responses.sqlite3`, with one combined
-`pairs.csv` export; experiment recipes and splits remain separate.
+## What lives here
 
-`run_experiment.py` learns a target-minus-source direction from any paired-text
-dataset, ranks every decoder layer with mean and final-token pooling on a disjoint
-holdout, saves a reusable artifact, and generates/analyzes outputs with the final
-candidate.
+| Location | Purpose |
+| --- | --- |
+| [benchmarks/](benchmarks/) | Reproduce the current formality sweep and guarded T5 comparison. Also contains the earlier layer-11 sweep and its shared scoring helpers. |
+| [All-layer extraction and publication](ALL_LAYER_CATALOG.md) | Prepare paired feature data, extract vectors with `extract_lab_vectors.py`, and publish or verify a catalog with `promote_lab_catalog.py` and `verify_lab_catalog.py`. |
+| [empathy/](empathy/) and [synthetic workbench](../../docs/SYNTHETIC_EXPERIMENTS.md) | Synthetic pair preparation and isolated experiments. These workflows can call a teacher model when explicitly requested. |
+| [historical/](historical/) | The original GYAFC and ParaDetox exploration, extraction, and generation notebooks. Some cells use paths from the original machine. |
+| [artifacts/](artifacts/) | Research outputs and extraction staging, including `lab_v1/` and historical results. Runtime tensors are promoted separately to the repository's root `artifacts/`. |
 
-GYAFC example (the restricted corpus stays outside the repository):
+The model-agnostic [research runner](run_experiment.py) can extract and compare directions for other paired datasets or models. Use the [feature preparation guide](../../docs/FEATURE_EXTRACTION.md) for the pinned Qwen catalog, including the required data sources and splits.
+
+## Reproduce the report benchmark
+
+Run these commands from the repository root after [setting up the evaluation dependencies](../../website/README.md#run). The frozen dataset already contains the accepted messages, reference rewrites and required terms. Reusing it avoids teacher calls. The references are synthetic and the inputs passed structural checks. There was no independent human review.
 
 ```bash
-PYTHONPATH=src .venv/bin/python research/steering_experimentation/run_experiment.py \
-  --model HuggingFaceTB/SmolLM2-135M \
-  --dataset-loader gyafc \
-  --dataset /path/to/GYAFC_Corpus \
-  --feature formality \
-  --extraction-pairs 8000 \
-  --heldout-pairs 2000 \
-  --artifact research/steering_experimentation/artifacts/smollm2_135m_gyafc_formality.pt \
-  --candidate-report research/steering_experimentation/artifacts/smollm2_135m_gyafc_candidates.csv \
-  --generation-input data/workplace_eval/input.jsonl \
-  --generation-output research/steering_experimentation/artifacts/smollm2_135m_formality_outputs.csv \
-  --summary-output research/steering_experimentation/artifacts/smollm2_135m_formality_summary.csv \
-  --alphas 1 2
+dataset=data/workplace_eval/formality-synthetic-v1.jsonl
+qwen_run=evaluation/submission-qwen
+t5_run=evaluation/submission-t5
+
+uv run --locked --extra evaluation python -m research.steering_experimentation.benchmarks.formality_benchmark \
+  --stage sweep --dataset "$dataset" --output "$qwen_run" --device mps
+uv run --locked --extra evaluation python -m research.steering_experimentation.benchmarks.formality_benchmark \
+  --stage score --output "$qwen_run"
+uv run --locked --extra evaluation python -m research.steering_experimentation.benchmarks.formality_benchmark \
+  --stage plot --output "$qwen_run"
 ```
 
-ParaDetox uses the same engine; only the adapter and paired columns change:
+The reported Qwen run used MPS with float32 and equal-token-length batches. The sweep checks batched generation against single-request generation before running. Use `--device cpu` if MPS is unavailable. Run time depends on hardware. The sweep varies one of 24 layers and eight nonzero strengths, plus one shared prompt-only result per input, for 30,687 rewrites. Layer 11 at α = +0.5 was fixed before the benchmark. The rest of the grid is exploratory.
+
+For the T5 run, install the local `both-t5`, `formalize-t5` and `t5-small-paradetox` checkpoints under `models/`. The runner includes comparison configurations. The report's **Fine-Tuned-T5** result uses only `joint_guarded`: the extension's `both-t5` checkpoint, running detoxification and formalization with a value check after each pass. This evaluates rewriting after a request, outside browser trigger selection.
 
 ```bash
-PYTHONPATH=src .venv/bin/python research/steering_experimentation/run_experiment.py \
-  --model MODEL_ID \
-  --dataset-loader huggingface \
-  --dataset s-nlp/paradetox \
-  --source-column en_toxic_comment \
-  --target-column en_neutral_comment \
-  --feature detoxification \
-  --artifact research/steering_experimentation/artifacts/MODEL_paradetox.pt \
-  --candidate-report research/steering_experimentation/artifacts/MODEL_paradetox_candidates.csv
+uv run --locked --extra evaluation python -m research.steering_experimentation.benchmarks.finetuned_benchmark \
+  --dataset "$dataset" --output "$t5_run"
+uv run --locked --extra evaluation python -m research.steering_experimentation.benchmarks.formality_insights \
+  --output "$qwen_run" --t5-output "$t5_run"
 ```
 
-CSV and JSONL pair files are supported with `--dataset-loader file`. Set
-`--source-column`, `--target-column`, and optionally `--group-column`; no code
-changes are required. Alpha multiplies the raw average target-minus-source delta,
-matching the original Qwen formality experiment.
+Read `summary.csv` for formality, source similarity, recognized-value recall and required-term recall. The comparison checks that the datasets match and uses scenario-family bootstrap intervals. The analysis screens for a setting on development data and reports how it held up on test families. Those screening rules were chosen after an interim look at test results.
 
-Use `--reuse-artifact` with the same arguments to regenerate or analyze another
-sample without repeating direction extraction and candidate selection.
-Add `--candidate layer16_final_token` to test a specific saved candidate instead
-of the artifact's automatically selected candidate.
-# Synthetic formality layer–alpha benchmark
-
-`formality_benchmark.py` reuses the existing synthetic teacher generator and
-SQLite response store, the website's intervention resolver/hooks, and the shared
-evaluation functions. It does not extract or activate new vectors. Configure
-`OPENAI_API_KEY` and `SYNTHETIC_TEACHER_MODEL` in the local `.env`, then run:
-
-```bash
-uv run --locked --extra evaluation python -m research.steering_experimentation.formality_benchmark --stage all --device mps
-```
-
-The versioned recipe proposes 160 workplace source/reference pairs in 20
-scenario families. Five families are development data and fifteen are test data;
-already-formal controls occur in both. Checks reject invalid output, missing
-required terms, invented numeric surfaces and exact overlap with the earlier
-workplace set. Structural acceptance is explicitly **not human semantic review**.
-The synthetic reference is not treated as a gold answer or used to train vectors.
-
-Accepted inputs are swept across 24 layers and nine strengths, holding the
-neutral rewrite prompt, raw formality scaling, final-token pooling and greedy
-decoding fixed. Each input's alpha-zero output is reused across layers. Layer 11
-at alpha +0.5 is the prespecified comparison; the full layer–alpha surfaces are
-exploratory. Confidence intervals resample scenario families rather than treating
-every generated output as independent.
-
-Stages `plan`, `teacher`, `prepare`, `sweep`, `score` and `plot` can be run
-separately. Teacher successes are not requested again; sweep rows and evaluator-
-bound pair metrics are cached. Changed recipes/settings require a new output
-directory. Default outputs are local and ignored under
-`evaluation/formality-synthetic-v1/`. The complete run can take hours.
-
-GPU batching uses equal token-length buckets after padded MPS attention failed
-single-request parity. A parity preflight runs before the sweep. Preserve its
-manifest, teacher usage records, responses, input specifications, rejection log,
-scorer identities and CSV/JSONL results when sharing an experiment. Fresh teacher
-generation can produce a different dataset even with the same recipe.
-
-## Fine-tuned model comparison on the same inputs
-
-Once the synthetic benchmark has prepared `inputs.jsonl`, reuse it without
-additional teacher calls:
-
-```bash
-uv run --locked --extra evaluation python -m research.steering_experimentation.finetuned_benchmark
-```
-
-This evaluates the local `formalize-t5`, `t5-small-paradetox`, and `both-t5`
-checkpoints through `T5Rewriter`, with an unchanged-input baseline. The joint
-checkpoint is tested with the formality prefix alone, both rewriting stages,
-and both stages with the extension's facts guard. Install these checkpoints in
-`models/` first; the experiment records file checksums and does not train or
-modify models. It bypasses browser trigger selection.
-
-Outputs stay local under `evaluation/finetuned-synthetic-v1/`: raw responses,
-per-response metrics, failures, summaries with scenario-family bootstrap
-intervals, and PNG/PDF comparison graphs. Main graphs compare common successful
-inputs and show generation coverage separately. `summary.csv` also reports every
-input, with missing learned scores identified by `n_scored`. The formality-only
-checkpoint retains its 64-token sentence budget; other systems use 128. Input
-rejections are retained rather than silently truncated or omitted.
-
-Stages `generate`, `score`, and `plot` can be resumed separately with `--stage`.
-Use a new `--output` directory if checkpoint files or generation settings change.
-T5 uses four-beam CPU decoding, while the Qwen experiment uses greedy GPU
-decoding: this compares complete systems, not the isolated causal effect of
-fine-tuning versus steering. Automatic similarity and value checks do not
-replace semantic review; generated references are not human-validated gold.
-
-## Product insights after the complete sweep
-
-After the full benchmark has produced `completion.json`, run:
-
-```bash
-uv run --locked --extra evaluation python -m research.steering_experimentation.formality_insights
-```
-
-This writes `evaluation/formality-synthetic-v1/insights/product-insights.md`,
-style-versus-preservation graphs, paired family-bootstrap comparisons, register
-breakdowns, and flagged responses for review. It compares the prespecified
-layer-11/alpha-0.5 condition with prompt-only rewriting and selects additional
-candidates using development data. The additional decision rules were defined
-after interim test inspection and are explicitly descriptive, not preregistered
-or validated safety thresholds. If no setting meets the proposed preservation
-criteria, the report says so. The completed fine-tuned comparison is included
-only when its dataset identity matches. No serving defaults are changed.
+Keep raw generations, scorer caches, teacher responses and working plots in the ignored `evaluation/` directory. The selected submission figures are under [reports/final/images/](../../reports/final/images/). Use a fresh output directory when changing benchmark code, model settings or inputs, since run manifests bind those settings to the recorded results.

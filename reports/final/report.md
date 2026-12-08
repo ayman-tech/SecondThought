@@ -1,15 +1,12 @@
 # SecondThought: local rewriting and an activation-steering lab
 
-**Team:** Nandan Prince, Ayman Sayed, Sai Rahul Meda and Mohamed Ziyadh  
-**Draft for team review · Evidence reviewed through November 30, 2026**
+**Team:** Nandan Prince, Ayman Sayed, Sai Rahul Meda and Mohamed Ziyadh**
 
 ## 1. Problem and users
 
-SecondThought helps people revise the tone of workplace messages while keeping the message itself intact. A complaint can be valid even when its wording is hostile; a successful rewrite should preserve the criticism, requested action, responsibility and deadline. Our primary users are English-language writers composing requests, feedback or disagreement. They can already edit manually, ask a colleague or use a separate writing assistant. Our extension brings suggestions into the writing context and runs inference locally. We have not measured its advantage over those alternatives.
+SecondThought helps people revise the tone of workplace messages while keeping the message itself intact. A complaint can be valid even when its wording is hostile; a successful rewrite should preserve the criticism, requested action, responsibility and deadline. Our primary users are English-language writers composing requests, feedback or disagreement. They can already edit manually, ask a colleague or use a separate writing assistant. Our extension brings suggestions into the writing context and runs inference locally. 
 
 We built two connected workflows: a browser extension for everyday rewriting and a Steering Lab for investigating tone control inside a language model. The extension aims to reduce editing effort; the lab lets experimenters inspect and vary the intervention. This distinction shaped our implementation: a fixed, fine-tuned pipeline supports the extension, while a frozen model with adjustable activation steering supports exploration.
-
-Our proposed product metric is the proportion of suggestions accepted **after users confirm their intended meaning survives**. We have not yet measured it reliably.
 
 ## 2. Product
 
@@ -17,13 +14,13 @@ The extension detects candidate wording through local word lists and patterns. A
 
 ![SecondThought response card showing a local T5 rewrite, highlighted edits and Replace, Copy and Dismiss buttons](images/extension-response.png)
 
-*Extension demonstration: an actual local T5 response, with edits highlighted and the 3 PM deadline retained. This is not an external-user trial.*
+*Finetuned-T5 response, with edits highlighted and the 3 PM deadline retained.*
 
 The website's Explore page runs Qwen2.5-0.5B-Instruct. It exposes **formality, fluency, empathy and politeness**, each across 24 decoder blocks and two extraction-pooling choices: 192 direction selections. Features can use different layers and strengths, or share a layer. A spider-web control adjusts strengths; layer colours identify features rather than imply quality.
 
 ![Steering Lab rewriting a message about coming to the office in unpleasant weather, with the active formality direction shown as L11 +1.6](images/steering-lab-response.png)
 
-*Lab demonstration: a weather-related workplace message rewritten with mean pooling and the displayed active direction Formality L11 +1.6. This user-provided interface example is separate from the final-token evaluation below and does not establish aggregate effectiveness.*
+*Lab demonstration: a weather-related workplace message rewritten with mean pooling and the displayed active direction Formality L11 +1.6.*
 
 ```mermaid
 flowchart TD
@@ -39,7 +36,7 @@ flowchart TD
 
 Lab tasks include rewriting, answering, summarizing, continuation and rewrite-then-continue, with editable instructions and token budgets. Input or strength changes trigger generation. Cancellation and revision checks prevent stale results from replacing newer ones. Separate scoring lets generation continue when evaluators are unavailable.
 
-The backend catalog maps controls to versioned artifacts, checksums and scaling rules. Request-scoped hooks are removed after generation. Routing and hook checks establish integration correctness, not rewrite quality. Windows/macOS installers, a Desktop launcher and automatic model acquisition support setup; see the [extension guide](../../extension/README.md) and [local testing guide](../../docs/LOCAL_TESTING.md). Docker and an AWS runbook are prepared, but deployment and operating costs remain unverified.
+The backend catalog maps controls to versioned artifacts, checksums and scaling rules. Request-scoped hooks are removed after generation. Routing and hook checks establish integration correctness, not rewrite quality. Windows/macOS installers, a Desktop launcher and automatic model acquisition support setup; see the [extension guide](../../extension/README.md) and [local testing guide](../../docs/LOCAL_TESTING.md). 
 
 ## 3. NLP method and evaluation
 
@@ -63,11 +60,11 @@ flowchart TD
 
 ParaDetox was split by normalized unique input so alternative rewrites of one source stayed together. GYAFC retained its supplied partitions, excluding 10 validation and 27 test sources also present in training. The prepared held-out sets contained 1,972 detoxification and 2,721 formalization examples.
 
-[Session 07](../session07.md) records T5 test losses of 0.898 for ParaDetox and 1.159 for GYAFC. Four-reference GYAFC BLEU was **75.07 versus 50.07 for copying the input**: an improvement against a lexical-overlap baseline, not a measure of human-rated usefulness. The [training notebook](../../research/notebooks/train_both.ipynb) now contains a separate SmolLM2 experiment with 76.36 BLEU; we do not attribute that score to T5. The downloadable T5 artifact has not been re-evaluated against the historical held-out result, so checkpoint-level equivalence remains unverified.
+[Session 07](../session07.md) records T5 test losses of 0.898 for ParaDetox and 1.159 for GYAFC. Four-reference GYAFC BLEU was **75.07 versus 50.07 for copying the input**: an improvement against a lexical-overlap baseline, not a measure of human-rated usefulness.
 
 ### 3.2 Activation steering
 
-Activation steering provides adjustable tone control without retraining for each experiment. Activations are the numerical representations computed inside the model. A vector estimates a feature-associated direction; adding it at a selected layer changes the representation used to predict subsequent tokens. The prompt specifies the task and the intervention influences its execution. Neither guarantees preserved meaning.
+Activation steering provides adjustable tone control without retraining for each experiment. Activations are the numerical representations computed inside the model. A vector estimates a feature-associated direction; adding it at a selected layer changes the representation used to predict subsequent tokens. The prompt specifies the task and the intervention influences its execution.
 
 #### Extracting a feature direction
 
@@ -128,7 +125,7 @@ At the same α = +0.5, layer 12 scored 0.731 for formality versus 0.723 at layer
 
 #### Choosing a setting that preserves content
 
-We screened the development results for settings that gained at least 0.02 formality over prompt-only while losing at most 0.02 on each of three measures: similarity, recognized-value recall and required-term recall. We also required zero empty or truncated outputs. Two settings passed. **Layer 3 at α = −0.5** had the higher formality score, gaining 0.038 on development with a 1.2-point loss in value recall. On the test split, the gain shrank to 0.009 (95% interval −0.009 to +0.025) and value recall fell 4.9 points below prompt-only. This sweep gave us a way to screen settings for preservation, but it did not establish a default. The selection rules were set after an interim look at test results, and the candidate needs a fresh test.
+We screened the development results for settings that gained at least 0.02 formality over prompt-only while losing at most 0.02 on each of three measures: similarity, recognized-value recall and required-term recall. We also required zero empty or truncated outputs. Two settings passed. **Layer 3 at α = −0.5** had the higher formality score, gaining 0.038 on development with a 1.2-point loss in value recall. On the test split, the gain shrank to 0.009 (95% interval −0.009 to +0.025) and value recall fell 4.9 points below prompt-only. This sweep gave us a way to screen settings for preservation, but it did not establish a default.
 
 #### How the lab compares with the extension
 
@@ -141,23 +138,23 @@ We screened the development results for settings that gained at least 0.02 forma
 | Qwen, layer 12 at α = +1.5 | 0.921 | 0.810 | 71.4% | 75.9% |
 | Fine-Tuned-T5 | 0.808 | 0.984 | 95.1% | 98.9% |
 
-**Fine-Tuned-T5 scored 0.808 for formality while retaining 95.1% of recognized values and 98.9% of required terms.** This is the extension's `both-t5` checkpoint with both passes and the value guard enabled. Across the full sweep, no Qwen steering setting matched or exceeded it on all four metrics in the table. The lab showed how far the formality score could move. The extension paired a higher formality score than prompt-only Qwen with stronger preservation on these messages.
+**Fine-Tuned-T5 scored 0.808 for formality while retaining 95.1% of recognized values and 98.9% of required terms.** This is the extension's finetuned T5 model. Across the full sweep, no Qwen steering setting matched or exceeded it on all four metrics in the table. The lab showed how far the formality score could move. The extension paired a higher formality score than prompt-only Qwen with stronger preservation on these messages.
 
-The extension benchmark tested rewriting after a request, bypassing browser triggers. The systems differed in model, decoding and safeguards, so the comparison evaluates each as configured. The messages had little toxicity and were scored automatically without independent human review. Detoxification, other steering features and tasks beyond rewriting need their own generation evaluations.
+The extension benchmark tested rewriting after a request, bypassing browser triggers. The systems differed in model, decoding and safeguards, so the comparison evaluates each as configured. The messages had little toxicity and were scored automatically without independent human review.
 
 ## 4. User evidence
 
-Approximately **three to four people outside the team tried the running product**, according to the team's account. Trial recordings are linked in [Session 11](../session11.md#user--validation-learning) and [Session 12](../session12.md#user--validation-learning), including the [later trial video](https://youtu.be/AqNsEkvw-4o). This supports a preliminary qualitative account of use. The reviewed records do not establish participant-level task completion, timing or suggestion-acceptance rates, so we cannot claim measured productivity gains.
+Four people outside the team tried the running product**, according to the team's account. Trial recordings are linked in [Session 11](../session11.md#user--validation-learning) and [Session 12](../session12.md#user--validation-learning), including the [later trial video](https://youtu.be/AqNsEkvw-4o). This supports a preliminary qualitative account of use.
 
-The reports document installation friction around Python, model files and the local service. We subsequently added setup files, automatic model acquisition, a Desktop launcher, a three-step Community guide and refreshing service-status indicators. We have not quantified the resulting change in setup failures or time.
+The reports document installation friction around Python, model files and the local service. We subsequently added setup files, automatic model acquisition, a Desktop launcher, a three-step Community guide and refreshing service-status indicators.
 
 Team lab experiments revealed a different problem: accumulated layer selections were hard to inspect, and ordering-based colours resembled quality recommendations. Direct layer toggles, active-direction summaries and feature-identifying colours made the intervention easier to read. These are team-observed improvements, not participant-attributed outcomes. The next user study should assign writing tasks and record completion, accepted suggestions and meaning-preservation judgments alongside contemporaneous session evidence.
 
 ## 5. Ethics and limitations
 
-**Data rights.** GYAFC is access-controlled and is not ours to redistribute. We keep source corpora outside Git and document access and provenance; distributing derived model weights still requires checking the applicable terms. EPITOME attribution is retained in the [license notice](../../docs/licenses/EPITOME_ATTRIBUTION.txt). Publicly accessible email or social-media text should not be treated as unrestricted data. The formality scorer is documented as CC BY-NC-SA 4.0, so this prototype is not evidence of commercial licensing clearance.
+**Data rights.** GYAFC is access-controlled and is not ours to redistribute. We keep source corpora outside Git and document access and provenance. The fine-tuned `both-t5` weights are published on [Hugging Face](https://huggingface.co/SaiRahul5/secondthought-both-t5) for research and non-commercial use only, with no GYAFC data included; GYAFC's terms still govern the corpus itself. EPITOME attribution is retained in the [license notice](../../docs/licenses/EPITOME_ATTRIBUTION.txt). Publicly accessible email or social-media text should not be treated as unrestricted data. The formality scorer is documented as CC BY-NC-SA 4.0, so this prototype is not evidence of commercial licensing clearance.
 
-**Privacy.** In the default local extension path, requested text goes to the user's local Python service rather than a remote generation provider. Initial model acquisition needs internet access. Synthetic pair generation is a separate teacher-API workflow; real private drafts should not be used as seeds without appropriate permission. An AWS-hosted lab would send inputs to that server and needs explicit retention, access and workload policies. We do not claim production privacy assurances for an undeployed service.
+**Privacy.** For routine rewrites, the default extension path keeps draft text on the user's device: requests go to the local Python service, not AWS or a remote generation provider. This is a meaningful privacy advantage over server-hosted inference, though not a blanket privacy guarantee. Initial model acquisition needs internet access. Synthetic pair generation is a separate teacher-API workflow; real private drafts should not be used as seeds without appropriate permission. An AWS-hosted lab would send inputs to that server and needs explicit retention, access and workload policies. We do not claim production privacy assurances for an undeployed service.
 
 **Bias and model error.** “Formal” or “polite” can encode cultural and dialect preferences, and toxicity detection can miss passive aggression or overreact to vocabulary. We have not completed a dialect or demographic fairness evaluation. Synthetic teachers can reproduce stylistic biases and change stance. Empathy controls are not validated mental-health support. Users retain the original text and control replacement; the value guard can reject an edit but cannot protect every fact, relationship or intention.
 

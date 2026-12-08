@@ -88,8 +88,9 @@ def run_evaluation(
 
 
 def parser() -> argparse.ArgumentParser:
-    root = argparse.ArgumentParser(description="SecondThought baseline tools")
-    root.add_argument("--config", default="config/default.toml")
+    root = argparse.ArgumentParser(description="SecondThought command-line tools")
+    # The extension's local both-t5 setup; pass another TOML to try a different model.
+    root.add_argument("--config", default="extension/api/config.toml")
     commands = root.add_subparsers(dest="command", required=True)
 
     rewrite = commands.add_parser("rewrite", help="Rewrite one message")
@@ -117,12 +118,11 @@ def parser() -> argparse.ArgumentParser:
 
 def main() -> None:
     args = parser().parse_args()
-    settings = load_settings(args.config)
     if args.command == "rewrite":
-        print(build_rewriter(settings).rewrite(args.message).rewritten_text)
+        print(build_rewriter(load_settings(args.config)).rewrite(args.message).rewritten_text)
     elif args.command == "batch":
-        run_batch(args.dataset, args.output, settings)
-    elif args.command == "evaluate":
+        run_batch(args.dataset, args.output, load_settings(args.config))
+    elif args.command == "evaluate":  # needs no model settings
         run_evaluation(
             args.predictions,
             args.output,

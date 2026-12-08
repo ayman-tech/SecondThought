@@ -93,7 +93,12 @@ cat > "$START" <<'EOF'
 #!/bin/sh
 cd "$(dirname "$0")"
 unset VIRTUAL_ENV
+# Find uv even in a terminal that started before uv was installed.
+PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+# Hide two harmless download warnings that look like errors.
+export HF_HUB_DISABLE_XET=1 HF_HUB_DISABLE_SYMLINKS_WARNING=1
 echo "Starting SecondThought. Keep this window open while you use it."
+echo "The first start takes a few minutes while it downloads the tone-check models."
 exec uv run python -m extension.api.server
 EOF
 chmod +x "$START"

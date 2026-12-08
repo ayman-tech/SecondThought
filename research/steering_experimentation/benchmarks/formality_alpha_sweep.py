@@ -1,9 +1,9 @@
 """Reproducible generation sweep using the website runtime and existing evaluators.
 
 Run with the evaluation extra installed. Each stage resumes from saved outputs:
-python -m research.steering_experimentation.formality_alpha_sweep --stage generate
-python -m research.steering_experimentation.formality_alpha_sweep --stage score
-python -m research.steering_experimentation.formality_alpha_sweep --stage plot
+python -m research.steering_experimentation.benchmarks.formality_alpha_sweep --stage generate
+python -m research.steering_experimentation.benchmarks.formality_alpha_sweep --stage score
+python -m research.steering_experimentation.benchmarks.formality_alpha_sweep --stage plot
 """
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ import time
 from pathlib import Path
 from threading import Event
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 ALPHAS = [-2., -1.5, -1., -.5, 0., .5, 1., 1.5, 2.]
 
 

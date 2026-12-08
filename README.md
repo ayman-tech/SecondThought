@@ -7,12 +7,18 @@ SecondThought helps people rewrite harsh or informal messages before sending the
 Install [Git](https://git-scm.com/) and [uv](https://docs.astral.sh/uv/getting-started/installation/). Use Chrome if you want to try the extension. Run the commands below from a terminal:
 
 ```bash
-git clone https://github.com/ayman-tech/second-thought.git
-cd second-thought
-make setup
+git clone https://github.com/ayman-tech/SecondThought.git
+cd SecondThought
 ```
 
-On Windows without `make`, run `.\setup` (or double-click `setup.cmd`) instead. Both run `uv sync --python 3.12 --locked --extra evaluation`, which also installs Python 3.12 if it is missing.
+Then run the setup for your system:
+
+| System | Command |
+|---|---|
+| Windows | `.\setup` (or double-click `setup.cmd`) |
+| macOS / Linux | `make setup` |
+
+Both run `uv sync --python 3.12 --locked --extra evaluation`, which also installs Python 3.12 if it is missing. You can run that command directly on any system.
 
 The first setup needs internet access to install dependencies and download model weights. The website and extension can run on CPU and require no API key. You can run either one independently. Keep each server running in its own terminal.
 
@@ -50,28 +56,13 @@ The download script installs the `both-t5` model in `models/both-t5/`. If you al
 - **Steering Lab.** The setup checker validates the vector files against the versioned [artifact catalog](artifacts/catalog/qwen2_5_0_5b.json). To repeat an experiment, use the same checkout and record the model, input, task or system prompt, feature, pooling, layer, and strength. Compare with the same prompt and all features disabled. See the [website guide](website/README.md), [fluency extraction](docs/FLUENCY_EXTRACTION.md), and [feature extraction](docs/FEATURE_EXTRACTION.md).
 - **Course submission.** See the [final README](reports/final/README.md) for the demo entry point and setup checklist.
 
-## Try the saved model
+## Train and try the model
 
-Open [research/notebooks/inference_detox.ipynb](research/notebooks/inference_detox.ipynb) in VS Code and choose **Select Kernel → Python Environments → .venv/bin/python**. Run the cells in order, then type a sentence when the last cell prompts you. Rerun that cell for each new sentence; no retraining is needed.
+The extension's `both-t5` is one `google-t5/t5-small` fine-tuned on [ParaDetox](https://huggingface.co/datasets/s-nlp/paradetox) and GYAFC together. A task prefix picks the job: `detoxify: ` removes hostility and `formalize: ` fixes register.
 
-Set `MODEL_DIR` to your extracted model folder, using an absolute path if necessary (relative paths are resolved from the notebook kernel’s working directory). The notebook can also extract a matching ZIP whose top-level folder has the same name. Inference uses the local CPU and local model files; no NVIDIA GPU is required. Review outputs for neutral tone and preservation of meaning.
-
-`pyproject.toml` and `uv.lock` manage local dependencies. The training notebook keeps its separate Colab installation cell.
-
-## Fine-tune T5-small
-
-Open [research/notebooks/train_detox.ipynb](research/notebooks/train_detox.ipynb) in [Google Colab](https://colab.research.google.com/) using **File → Upload notebook**, or Colab's GitHub tab. Select **Runtime → Change runtime type → GPU** and run the cells in order. Use a fresh Python 3.10+ runtime; the first cell installs pinned dependencies alongside Colab's existing PyTorch.
-
-The notebook fine-tunes `google-t5/t5-small` on [ParaDetox](https://huggingface.co/datasets/s-nlp/paradetox), mapping toxic comments to neutral rewrites. It explains data preparation, tokenization, training, evaluation, and inference. Repeated toxic inputs stay in the same split to prevent leakage.
-
-- Start with `SMOKE_TEST = True` in the configuration cell to check five training steps, evaluation, saving, reloading, and generation on a small subset.
-- For full training, set `SMOKE_TEST = False` and rerun from the configuration cell onward. Current settings are 5 epochs, learning rate `3e-4`, batch size 8, and gradient accumulation 2, using full precision.
-- If GPU memory is insufficient, lower `BATCH_SIZE` to 4 or 2. Training time depends on the assigned GPU. CPU execution is supported but much slower.
-- The best checkpoint is selected by validation loss. Test loss and input/reference/output examples are shown afterward; loss alone does not establish toxicity reduction or meaning preservation.
-
-The final model and tokenizer are exported to `./epoch5`; the last cell downloads a ZIP. Smoke runs use separate folders ending in `-smoke` and `-smoke-checkpoints`. Download your model before the Colab session ends. Training checkpoints live separately in `./epoch5-checkpoints`.
-
-The notebook includes a reusable `detoxify(text)` function and instructions for loading the exported model later. Training runs locally within your Colab runtime; the notebook does not publish the model to Hugging Face or enable external experiment tracking.
+- **Train:** open [research/notebooks/train_both.ipynb](research/notebooks/train_both.ipynb) in [Google Colab](https://colab.research.google.com/) with a GPU runtime and run the cells in order. Start with `SMOKE_TEST = True` for a quick end-to-end check. GYAFC is access-controlled, so you need your own copy of it.
+- **Try it:** open [research/notebooks/inference_both.ipynb](research/notebooks/inference_both.ipynb), set `MODEL_DIR` to `models/both-t5` (run `uv run python scripts/get_model.py` first) and run the cells. It runs on the CPU.
+- **From the command line:** `uv run secondthought rewrite "This stupid invoice for $4,500 is due on March 3."` runs the same two steps and the facts guard as the extension.
 
 ## Run the Qwen steering demo
 
@@ -114,37 +105,34 @@ uv run python research/steering_experimentation/verify_qwen_integration.py --dev
 This checks generated token equality for isolated and combined interventions,
 measures real layer-output shifts, checks hook cleanup, and runs Gradio's
 registered callbacks through the real model. Results include vector checksums
-and per-setting outputs. Run `uv run pytest tests/test_steering_app.py` for
-lightweight Gradio regression checks.
+and per-setting outputs.
 
 The first launch may download the Qwen model from Hugging Face. Later launches use
 the local cache. Apple Silicon uses MPS automatically; CUDA is used when available,
 with CPU as the fallback. The steering demo does not require an OpenAI API key.
 
-## Run the OpenAI baseline
+## Command-line tools
 
-Set `OPENAI_API_KEY` in your environment to use the hosted baseline. The local website and extension do not need this key. Rewrite one message:
+The `secondthought` command runs the extension's local `both-t5` setup (`extension/api/config.toml`), so it needs no API key. Rewrite one message:
 
 ```bash
-secondthought rewrite "This implementation is careless. Fix the timeout before merging."
+uv run secondthought rewrite "This report is garbage. Fix it before the meeting."
 ```
 
-To run the extension against the hosted baseline, follow the [extension configuration guide](extension/README.md).
-
-Generate baseline predictions for the sample dataset:
+Generate predictions for the sample dataset:
 
 ```bash
-secondthought batch \
+uv run secondthought batch \
   --dataset data/workplace_eval/sample.jsonl \
-  --output research/outputs/baseline.csv
+  --output research/outputs/sample_predictions.csv
 ```
 
 Run the deterministic metrics, including typed critical-value preservation:
 
 ```bash
-secondthought evaluate \
-  --predictions research/outputs/baseline.csv \
-  --output research/outputs/baseline_evaluated.csv
+uv run secondthought evaluate \
+  --predictions research/outputs/sample_predictions.csv \
+  --output research/outputs/sample_evaluated.csv
 ```
 
 To include the two optional learned evaluators, install their dependencies and add
@@ -153,9 +141,9 @@ the flag:
 ```bash
 uv sync --extra evaluation
 
-secondthought evaluate \
-  --predictions research/outputs/baseline.csv \
-  --output research/outputs/baseline_evaluated.csv \
+uv run secondthought evaluate \
+  --predictions research/outputs/sample_predictions.csv \
+  --output research/outputs/sample_evaluated.csv \
   --with-learned-metrics
 ```
 
@@ -188,18 +176,12 @@ usage. Model information and the UTC timestamp remain the last two columns.
 
 ## Change the experiment
 
-- Model and generation settings: `config/default.toml`
-- Baseline instructions: `prompts/constrained.txt`
+- Rewrite steps, the facts guard and the tone-check models: `extension/api/config.toml`
 - Evaluation inputs: `data/workplace_eval/*.jsonl`
-- Provider implementation: `src/secondthought/rewriter.py`
+- Rewriter implementation: `src/secondthought/t5_rewriter.py`
 - Metrics: `src/evaluation/evaluation.py` (and `src/evaluation/evaluation_v2.py`, which adds formality)
 
-Environment variables override the main settings:
-
-```bash
-export SECONDTHOUGHT_MODEL="another-model-id"
-export SECONDTHOUGHT_PROMPT="prompts/another-prompt.txt"
-```
+Pass another TOML to the command-line tools with `--config`.
 
 ## Repository layout
 
@@ -215,11 +197,8 @@ website/                Website, Steering Lab, and evaluation dashboard (see web
   frontend/               static HTML/CSS/JS, automatically generated rewrites
   api/                    FastAPI, streaming, cancellation, bounded model scheduling
 src/secondthought/      Shared inference/evaluation core; app.py retains the legacy Gradio UI
-config/  prompts/       Shared baseline config and model instructions (default.toml, constrained.txt)
 artifacts/              Runtime assets the code loads (steering vectors); see artifacts/README.md
 data/workplace_eval/    Versioned evaluation inputs
-tests/                  Offline unit tests
-infra/                  Deployment and CI definitions (not configured yet)
 research/               Not shipped: notebooks/, steering_experimentation/, reports/, outputs/
 models/                 Exported model weights (ignored by Git)
 ```
@@ -227,13 +206,12 @@ models/                 Exported model weights (ignored by Git)
 A quick way to see where a change belongs: UI code goes in a `frontend/`, HTTP code in
 that product's `api/`, and anything both backends need goes in `src/secondthought/`.
 
-## Test
+## Checks
 
-Most tests use small fakes and do not load models. The existing real-model
-formality-ranker test may download weights from Hugging Face. The explicit
-notebook-parity script and optional website browser QA also use real models;
-see [website/README.md](website/README.md). Tests do not call the OpenAI API.
+The website's JavaScript has small unit tests that load no models:
 
 ```bash
-uv run --locked --extra evaluation pytest
+cd website/frontend && node --test tests/*.test.js
 ```
+
+`uv run python -m website.api.check_setup` validates the Steering Lab's vector files, and the [extension guide](extension/README.md#quick-test-about-a-minute) has a quick manual test with expected outputs.

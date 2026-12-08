@@ -14,9 +14,9 @@ from pathlib import Path
 import numpy as np
 
 from secondthought.lab.synthetic import read_jsonl, write_json, write_jsonl, sha
-from research.steering_experimentation.formality_alpha_sweep import save_csv
+from .formality_alpha_sweep import save_csv
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 METRICS = ['formality_rewritten', 'semantic_similarity',
            'critical_value_micro_recall', 'required_term_recall', 'truncated']
 POLICY = dict(min_development_formality_gain=.02,
@@ -88,7 +88,7 @@ def paired_interval(left, right, metric, replicates=2000):
                 families=len(families))
 
 
-def main(out):
+def main(out, t5_path=ROOT/'evaluation/finetuned-synthetic-v1'):
     if not (out/'completion.json').exists():
         raise RuntimeError('Finish generation, scoring and plotting before final insight analysis')
     manifest = json.loads((out/'manifest.json').read_text())
@@ -115,7 +115,6 @@ def main(out):
         for metric in METRICS + ['formality_vs_prompt_only']:
             comparisons.append(dict(system=label, control='prompt_only', metric=metric,
                                     **paired_interval(group, controls, metric)))
-    t5_path = ROOT/'evaluation/finetuned-synthetic-v1'
     if (t5_path/'completion.json').exists():
         t5_manifest = json.loads((t5_path/'manifest.json').read_text())
         assert t5_manifest['dataset_sha256']==manifest['dataset_sha256'], 'Different T5/Qwen inputs'
@@ -267,4 +266,6 @@ def main(out):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output',type=Path,default=ROOT/'evaluation/formality-synthetic-v1')
-    main(parser.parse_args().output)
+    parser.add_argument('--t5-output', type=Path, default=ROOT/'evaluation/finetuned-synthetic-v1')
+    args = parser.parse_args()
+    main(args.output, args.t5_output)

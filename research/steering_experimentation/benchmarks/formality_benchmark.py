@@ -18,9 +18,9 @@ import time
 from secondthought.lab.synthetic import (make_plan,load_plan,generate,read_jsonl,write_json,
     write_jsonl,sha,parse_contrast,normalize,validate_contrast,FeatureDefinition,Scenario)
 from research.steering_experimentation.synthetic_pipeline import load_teacher_env
-from research.steering_experimentation.formality_alpha_sweep import ALPHAS,save_csv,score
+from .formality_alpha_sweep import ALPHAS,save_csv,score
 
-ROOT=Path(__file__).resolve().parents[2]
+ROOT=Path(__file__).resolve().parents[3]
 # Contexts are experimenter-authored specifications, not teacher-generated labels.
 TEMPLATES=[
  ('delivery','Ask {name} to move delivery {id} from {time} to {later}; the warehouse is closed before {later}.', ['{name}','{id}','{time}','{later}']),
@@ -305,10 +305,35 @@ def plots(out):
  print('Saved summary, register-stratified results, heatmaps and alpha curves.',flush=True)
 
 
+def use_frozen_inputs(dataset, out):
+    inputs = out / 'inputs.jsonl'
+    source = dataset.read_bytes()
+    if inputs.exists() and inputs.read_bytes() != source:
+        raise ValueError('Output directory already has different inputs; use a new output directory')
+    if not inputs.exists():
+        inputs.write_bytes(source)
+
+    summary = out / 'dataset-summary.json'
+    if not summary.exists():
+        rows = read_jsonl(inputs)
+        write_json(summary, dict(
+            accepted=len(rows),
+            split_counts=dict(Counter(row['split'] for row in rows)),
+            register_counts=dict(Counter(row['input_register'] for row in rows)),
+            dataset_sha256=sha(source),
+            review='automated only',
+            limitation='Synthetic inputs and references have no independent human semantic review.',
+        ))
+
+
 def main():
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('--stage',choices=['plan','teacher','prepare','sweep','score','plot','all'],default='all')
  p.add_argument('--output',type=Path,default=ROOT/'evaluation/formality-synthetic-v1');p.add_argument('--batch-size',type=int,default=8);p.add_argument('--device',choices=['cpu','mps','cuda'],default='mps')
- a=p.parse_args();a.output.mkdir(parents=True,exist_ok=True)
+ p.add_argument('--dataset',type=Path,help='Reuse a frozen JSONL dataset with --stage sweep')
+ a=p.parse_args()
+ if a.dataset and a.stage!='sweep':p.error('--dataset requires --stage sweep')
+ a.output.mkdir(parents=True,exist_ok=True)
+ if a.dataset:use_frozen_inputs(a.dataset,a.output)
  for name,fn in [('plan',plan),('teacher',teacher),('prepare',prepare),('sweep',lambda out:sweep(out,a.batch_size,a.device)),('score',score),('plot',plots)]:
   if a.stage in [name,'all']:fn(a.output)
 

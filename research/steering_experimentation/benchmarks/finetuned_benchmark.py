@@ -14,10 +14,10 @@ import re
 import time
 
 from secondthought.lab.synthetic import read_jsonl,write_json,write_jsonl,sha
-from research.steering_experimentation.formality_alpha_sweep import save_csv
+from .formality_alpha_sweep import save_csv
 from secondthought.t5_rewriter import T5Rewriter,T5Step
 
-ROOT=Path(__file__).resolve().parents[2]
+ROOT=Path(__file__).resolve().parents[3]
 SYSTEMS=[
  dict(id='copy',label='Copy input',steps=[],guard=False,input_tokens=128),
  dict(id='formal_only',label='Formality-only T5',steps=[('formalize-t5','formal','formalize: ')],guard=False,input_tokens=64),
