@@ -138,5 +138,5 @@ lock; callers must preserve model-instance isolation.
 
 Restart the website process after catalog or backend changes. A process caches
 its verified catalog; publishing files cannot mutate an in-flight model session.
-Run `make website-test` for catalog/extraction/API/unit checks and the optional
+Run `uv run python -m website.api.check_setup` to verify the catalog, `make test` for the JavaScript unit checks, and the optional
 browser smoke script against the restarted server for real generation checks.

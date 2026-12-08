@@ -35,7 +35,8 @@ extensions page. Then:
 
 1. Switch on **Developer mode** (top right) and click **Load unpacked**.
 2. Pick the `extension/frontend` folder it opened.
-3. Double-click **Start SecondThought** and leave its window open.
+3. Double-click **Start SecondThought** and leave its window open. The first
+   start takes a few minutes while it downloads the tone-check models.
 
 Run the setup again any time to update. For developers, the
 [wiki](https://github.com/ayman-tech/SecondThought/wiki) has the full guide.
@@ -150,8 +151,6 @@ These are real outputs from the current model.
 the service couldn't load its models. CORS allows the extension and the local
 website (`SECONDTHOUGHT_WEBSITE_ORIGINS`, default `http://127.0.0.1:8001`).
 
-Tests: `uv run pytest tests/extension_api tests/test_facts_guard.py`.
-
 ## Known limits
 
 - The T5 model makes word-level edits, so rhetorical jabs and passive
@@ -173,15 +172,6 @@ Tests: `uv run pytest tests/extension_api tests/test_facts_guard.py`.
   stand-in page.
 - The service address is fixed at `127.0.0.1:8000`, and it has to be running
   (the Start SecondThought window) for rewrites to work.
-
-## Using OpenAI instead
-
-To compare against the GPT baseline, start the service with the default config
-and an `OPENAI_API_KEY` in your shell or `.env`:
-
-```bash
-SECONDTHOUGHT_CONFIG=config/default.toml uv run python -m extension.api.server
-```
 
 ## For maintainers
 

@@ -101,7 +101,13 @@ $Start = Join-Path $Dir "start-secondthought.cmd"
 title SecondThought
 cd /d "%~dp0"
 set VIRTUAL_ENV=
+rem Find uv even before Windows has picked up its new PATH entry.
+set "PATH=%USERPROFILE%\.local\bin;%PATH%"
+rem Hide two harmless download warnings that look like errors.
+set HF_HUB_DISABLE_XET=1
+set HF_HUB_DISABLE_SYMLINKS_WARNING=1
 echo Starting SecondThought. Keep this window open while you use it.
+echo The first start takes a few minutes while it downloads the tone-check models.
 uv run python -m extension.api.server
 pause
 "@ | Set-Content -Encoding ASCII $Start
