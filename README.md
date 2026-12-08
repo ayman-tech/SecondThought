@@ -9,9 +9,10 @@ Install [Git](https://git-scm.com/) and [uv](https://docs.astral.sh/uv/getting-s
 ```bash
 git clone https://github.com/ayman-tech/second-thought.git
 cd second-thought
-uv python install 3.12
-uv sync --python 3.12 --locked --extra evaluation
+make setup
 ```
+
+On Windows without `make`, run `.\setup` (or double-click `setup.cmd`) instead. Both run `uv sync --python 3.12 --locked --extra evaluation`, which also installs Python 3.12 if it is missing.
 
 The first setup needs internet access to install dependencies and download model weights. The website and extension can run on CPU and require no API key. You can run either one independently. Keep each server running in its own terminal.
 

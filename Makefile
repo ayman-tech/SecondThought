@@ -1,4 +1,5 @@
 # Shortcuts for working on SecondThought. Run from the repo root.
+#   make setup                  install Python 3.12 and all packages (Windows without make: setup.cmd)
 #   make                        start the extension's local API (same as `make extension-api`)
 #   make extension-api-health   check that a running extension API is up
 #   make test                   run the test suite
@@ -10,8 +11,11 @@
 
 EXTENSION_API_URL := http://127.0.0.1:8000
 
-.PHONY: extension-api extension-api-health website website-health test website-test
+.PHONY: setup extension-api extension-api-health website website-health test website-test
 .DEFAULT_GOAL := extension-api
+
+setup:
+	uv sync --python 3.12 --locked --extra evaluation
 
 # Runs on 127.0.0.1:8000, which is where the Chrome extension looks for it. Ctrl+C stops it.
 extension-api:
