@@ -359,107 +359,11 @@
   line-height: 1.6;
 }
 
-.developers {
-  border: 1px dashed #ddd6e8;
-  border-radius: 14px;
-  background: #fcfbfe;
-}
-.developers > summary {
-  padding: 15px 18px;
-  color: var(--body);
-  font-size: 14px;
-  font-weight: 600;
-}
-.developers-body { padding: 0 18px 18px; }
-.developers-body > p {
-  margin: 0 0 12px;
-  color: var(--body);
-  font-size: 14px;
-}
-.os-tabs {
-  display: inline-flex;
-  gap: 2px;
-  margin-bottom: 12px;
-  padding: 3px;
-  border-radius: 9px;
-  background: #f1edf8;
-}
-.os-tabs button {
-  border: 0;
-  border-radius: 7px;
-  padding: 6px 14px;
-  color: var(--body);
-  font-size: 13px;
-}
-.os-tabs button[aria-selected="true"] {
-  background: #fff;
-  color: var(--ink);
-  font-weight: 600;
-  box-shadow: 0 1px 3px #24232d1f;
-}
-.terminal {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 11px 11px 11px 15px;
-  border-radius: 10px;
-  background: #24232d;
-}
-/* Wrap rather than scroll: people should see the whole command before running it. */
-.terminal code {
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
-  color: #ece9f5;
-  font-size: 12.5px;
-  line-height: 1.55;
-}
-.terminal .copy {
-  flex: none;
-  padding: 6px 12px;
-  border: 0;
-  border-radius: 6px;
-  background: #ffffff1f;
-  color: #fff;
-  font-size: 12px;
-  font-weight: 600;
-}
-.terminal .copy:hover:not(:disabled) { background: #ffffff33; }
-.community-page code {
-  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
-  font-size: 0.9em;
-}
-.dev-notes {
-  display: grid;
-  gap: 6px;
-  margin: 14px 0;
-  padding-left: 18px;
-  color: var(--body);
-  font-size: 13.5px;
-  line-height: 1.6;
-}
 .text-link {
   color: var(--accent);
   font-weight: 600;
 }
 .text-link:hover { text-decoration: underline; }
-.dev-links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 16px;
-  margin: 0;
-}
-.zip-link {
-  padding: 9px 14px;
-  border-radius: 8px;
-  background: var(--pale);
-  color: var(--accent);
-  font-size: 13px;
-  font-weight: 650;
-}
-.zip-link:hover { background: #ebe3fb; }
-.releases-link { font-size: 13px; white-space: nowrap; }
 
 @media (max-width: 960px) {
   .install-steps { grid-template-columns: 1fr; }

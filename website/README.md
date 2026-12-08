@@ -54,25 +54,19 @@ The website API currently runs from the repository checkout, not a standalone wh
 ## The extension download
 
 The Community page (`/community`) is the extension's home, written for people
-who have never opened a terminal. Its big button downloads a double-click setup
-file for the visitor's system (`/downloads/SecondThought-Setup-Windows.cmd`, or
-`/downloads/SecondThought-Setup-macOS.zip`, which keeps the `.command` file
-runnable). Both just run the installers in `scripts/`. Three short steps and an
-FAQ follow. The terminal commands and the manual zip sit in a folded "For
-developers" section: `/downloads/secondthought-extension.zip` zips
-`extension/frontend/` on the fly (plus a short `HOW TO INSTALL.txt`), so it's
-always the current version. The guide also checks live whether the extension's
-service is running.
+who have never opened a terminal. It offers exactly two downloads, a
+double-click setup file for Windows (`/downloads/SecondThought-Setup-Windows.cmd`)
+or Mac (`/downloads/SecondThought-Setup-macOS.zip`, zipped so the `.command`
+file stays runnable), picked for the visitor's computer. Both just run the
+installers in `scripts/`. Three short steps and an FAQ follow, and the page
+checks live whether the extension's service is running. Developer instructions
+are on the [wiki](https://github.com/ayman-tech/SecondThought/wiki), not on the
+page.
 
-Both point at this machine for now. Once we deploy, set these instead of
-changing code:
-
-- `SECONDTHOUGHT_EXTENSION_DOWNLOAD_URL`: where the download button goes
-- `SECONDTHOUGHT_EXTENSION_API_URL`: the service the guide checks (default `http://127.0.0.1:8000`)
-- `SECONDTHOUGHT_INSTALLER_BASE_URL`: where the install commands fetch the scripts from (default: `scripts/` on GitHub master)
-
-On the extension side, `SECONDTHOUGHT_WEBSITE_ORIGINS` (extension API) and
-`SITE_URL` (`extension/frontend/settings.js`) are the matching switches.
+The service it checks is `SECONDTHOUGHT_EXTENSION_API_URL` (default
+`http://127.0.0.1:8000`). On the extension side, `SECONDTHOUGHT_WEBSITE_ORIGINS`
+(extension API) and `SITE_URL` (`extension/frontend/settings.js`) are the
+matching switches.
 
 ## Pages and layer controls
 

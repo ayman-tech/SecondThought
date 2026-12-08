@@ -37,8 +37,10 @@ extensions page. Then:
 2. Pick the `extension/frontend` folder it opened.
 3. Double-click **Start SecondThought** and leave its window open.
 
-Run the setup again any time to update. The setup file only runs one of these,
-which also work on their own (the second one covers Linux):
+Run the setup again any time to update. For developers, the
+[wiki](https://github.com/ayman-tech/SecondThought/wiki) has the full guide.
+The setup file only runs one of these, which also work on their own (the
+second one covers Linux):
 
 ```powershell
 irm https://raw.githubusercontent.com/ayman-tech/SecondThought/master/scripts/install.ps1 | iex   # Windows
@@ -185,9 +187,8 @@ SECONDTHOUGHT_CONFIG=config/default.toml uv run python -m extension.api.server
 
 **Hosting the model.** `scripts/get_model.py` downloads `both-t5` from the
 Hugging Face repo
-[`SaiRahul5/secondthought-both-t5`](https://huggingface.co/SaiRahul5/secondthought-both-t5),
-then falls back to `both-t5.zip` on the latest GitHub release. Point it at
-another repo with `SECONDTHOUGHT_MODEL_REPO`. To upload a new version (needs a
+[`SaiRahul5/secondthought-both-t5`](https://huggingface.co/SaiRahul5/secondthought-both-t5).
+Point it at another repo with `SECONDTHOUGHT_MODEL_REPO`. To upload a new version (needs a
 write token from https://huggingface.co/settings/tokens):
 
 ```bash
@@ -197,22 +198,17 @@ uv run hf upload SaiRahul5/secondthought-both-t5 models/both-t5 . --exclude trai
 
 **Making a release.** `.github/workflows/release-extension.yml` builds one
 whenever an `extension-v*` tag is pushed. It checks the tag against
-`manifest.json`, then attaches the extension zip (this folder's `frontend/`
-plus `HOW TO INSTALL.txt`), both installers and both setup files. The website's
-zip link always points at the latest release.
+`manifest.json`, then attaches only the two setup files (Windows and Mac) with
+short instructions, so people can't pick the wrong download. The installers
+themselves are fetched from master, so they don't need to be attached.
 
 1. Bump `"version"` in `frontend/manifest.json` and merge that through a PR.
 2. Tag the merged commit on master and push the tag:
 
    ```bash
    git checkout master && git pull
-   git tag extension-v0.4.0
-   git push origin extension-v0.4.0
+   git tag extension-v0.5.0
+   git push origin extension-v0.5.0
    ```
 
-3. Optionally attach the model as a backup to Hugging Face:
-
-   ```powershell
-   Compress-Archive models/both-t5 both-t5.zip    # macOS/Linux: cd models && zip -r ../both-t5.zip both-t5
-   gh release upload extension-v0.4.0 both-t5.zip
-   ```
+The model is not attached to releases; it comes from Hugging Face.

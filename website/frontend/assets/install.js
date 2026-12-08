@@ -1,12 +1,11 @@
 // The Community page: download buttons for the visitor's system, the rewrite
-// demo, OS tabs and copy buttons for developers, and a live check of whether
-// the local service is running.
+// demo, and a live check of whether the local service is running.
 (() => {
   const page = document.querySelector(".community-page");
   const section = document.getElementById("install");
   if (!page || !section) return;
 
-  // Tab lists (the demo and the developer commands) with arrow-key support.
+  // The demo's tabs, with arrow-key support.
   function tablist(tabs, show) {
     function select(tab, focus = false) {
       for (const other of tabs) {
@@ -24,19 +23,10 @@
         if (step) select(tabs[(tabs.indexOf(tab) + step + tabs.length) % tabs.length], true);
       });
     }
-    return select;
   }
 
   const platform = (navigator.userAgentData?.platform || navigator.platform || navigator.userAgent).toLowerCase();
-  const os = platform.includes("mac") ? "mac" : platform.includes("linux") ? "linux" : "windows";
-
-  // Developer commands, starting on the visitor's own system.
-  const osTabs = [...page.querySelectorAll(".os-tabs [role=tab]")];
-  const osPanels = [...page.querySelectorAll(".os-panel")];
-  const selectOs = tablist(osTabs, (tab) => {
-    for (const panel of osPanels) panel.hidden = panel.dataset.os !== tab.dataset.os;
-  });
-  selectOs(osTabs.find((tab) => tab.dataset.os === os) || osTabs[0]);
+  const os = platform.includes("mac") ? "mac" : "windows";
 
   // Rewrite demo.
   const demoTabs = [...page.querySelectorAll(".demo-tabs [role=tab]")];
@@ -63,19 +53,7 @@
     switcher.onclick = () => showSetup(other);
     for (const help of section.querySelectorAll(".os-help")) help.hidden = help.dataset.os !== target;
   }
-  showSetup(os === "mac" ? "mac" : "windows");
-
-  for (const button of page.querySelectorAll(".copy")) {
-    button.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(button.dataset.copy);
-        button.textContent = "Copied";
-      } catch {
-        button.textContent = "Select and copy";
-      }
-      setTimeout(() => { button.textContent = "Copy"; }, 1500);
-    });
-  }
+  showSetup(os);
 
   const status = section.querySelector(".service-status");
   const label = status.querySelector(".label");
