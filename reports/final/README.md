@@ -11,8 +11,20 @@ Install [Git](https://git-scm.com/) and [uv](https://docs.astral.sh/uv/getting-s
 ```bash
 git clone https://github.com/ayman-tech/second-thought.git
 cd second-thought
-uv python install 3.12
-uv sync --python 3.12 --locked --extra evaluation
+```
+
+Then run the setup for your system:
+
+| System | Command |
+|---|---|
+| Windows | `.\setup` (or double-click `setup.cmd`) |
+| macOS / Linux | `make setup` |
+
+Both run `uv sync --python 3.12 --locked --extra evaluation`, which also installs Python 3.12 if it is missing. You can run that command directly on any system.
+
+Then check the setup and start the website:
+
+```bash
 uv run --locked --extra evaluation python -m website.api.check_setup
 uv run --locked --extra evaluation python -m website.api.server
 ```
