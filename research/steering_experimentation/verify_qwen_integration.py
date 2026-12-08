@@ -45,7 +45,7 @@ def notebook_functions(path: Path, names: set[str], namespace: dict) -> dict:
 
 def verify(device: str | None) -> dict:
     service = SteeredQwenRewriter(device=device)
-    root = PROJECT_ROOT / "research" / "steering_experimentation"
+    root = PROJECT_ROOT / "research" / "steering_experimentation" / "historical"
     common = dict(
         torch=torch, contextmanager=contextmanager, nullcontext=nullcontext,
         model=service.model, tokenizer=service.tokenizer, device=service.device,
