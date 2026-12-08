@@ -1,6 +1,6 @@
 # SecondThought: local rewriting and an activation-steering lab
 
-**Team:** Nandan Prince, Ayman Sayed, Sai Rahul Meda and Mohamed Ziyadh**
+**Team:** Nandan Prince, Ayman Sayed, Sai Rahul Meda and Mohamed Ziyadh
 
 ## 1. Problem and users
 
@@ -14,7 +14,7 @@ The extension detects candidate wording through local word lists and patterns. A
 
 ![SecondThought response card showing a local T5 rewrite, highlighted edits and Replace, Copy and Dismiss buttons](images/extension-response.png)
 
-*Finetuned-T5 response, with edits highlighted and the 3 PM deadline retained.*
+*Fine-Tuned-T5 response, with edits highlighted and the 3 PM deadline retained.*
 
 The website's Explore page runs Qwen2.5-0.5B-Instruct. It exposes **formality, fluency, empathy and politeness**, each across 24 decoder blocks and two extraction-pooling choices: 192 direction selections. Features can use different layers and strengths, or share a layer. A spider-web control adjusts strengths; layer colours identify features rather than imply quality.
 
@@ -138,13 +138,13 @@ We screened the development results for settings that gained at least 0.02 forma
 | Qwen, layer 12 at α = +1.5 | 0.921 | 0.810 | 71.4% | 75.9% |
 | Fine-Tuned-T5 | 0.808 | 0.984 | 95.1% | 98.9% |
 
-**Fine-Tuned-T5 scored 0.808 for formality while retaining 95.1% of recognized values and 98.9% of required terms.** This is the extension's finetuned T5 model. Across the full sweep, no Qwen steering setting matched or exceeded it on all four metrics in the table. The lab showed how far the formality score could move. The extension paired a higher formality score than prompt-only Qwen with stronger preservation on these messages.
+**Fine-Tuned-T5 scored 0.808 for formality while retaining 95.1% of recognized values and 98.9% of required terms.** This is the extension's fine-tuned T5 model. Across the full sweep, no Qwen steering setting matched or exceeded it on all four metrics in the table. The lab showed how far the formality score could move. The extension paired a higher formality score than prompt-only Qwen with stronger preservation on these messages.
 
 The extension benchmark tested rewriting after a request, bypassing browser triggers. The systems differed in model, decoding and safeguards, so the comparison evaluates each as configured. The messages had little toxicity and were scored automatically without independent human review.
 
 ## 4. User evidence
 
-Four people outside the team tried the running product**, according to the team's account. Trial recordings are linked in [Session 11](../session11.md#user--validation-learning) and [Session 12](../session12.md#user--validation-learning), including the [later trial video](https://youtu.be/AqNsEkvw-4o). This supports a preliminary qualitative account of use.
+**Four people outside the team tried the running product**, according to the team's account. Trial recordings are linked in [Session 11](../session11.md#user--validation-learning) and [Session 12](../session12.md#user--validation-learning), including the [later trial video](https://youtu.be/AqNsEkvw-4o). This supports a preliminary qualitative account of use.
 
 The reports document installation friction around Python, model files and the local service. We subsequently added setup files, automatic model acquisition, a Desktop launcher, a three-step Community guide and refreshing service-status indicators.
 

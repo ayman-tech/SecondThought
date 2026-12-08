@@ -142,14 +142,14 @@ identify selected features; unselected layers are neutral and shared layers use 
 
 ## 6. Automated checks
 
-No running server or model weights are needed for the standard Python checks
-(one optional tokenizer test is skipped if its snapshot is absent):
+No running server or model weights are needed for the setup check, which
+verifies every steering vector against the catalog:
 
 ```bash
-uv run --locked python -m pytest tests/website_api tests/lab -q
+uv run --locked python -m website.api.check_setup
 ```
 
-Optional JavaScript unit tests require Node.js 22 or newer. No npm install:
+The JavaScript unit tests require Node.js 22 or newer. No npm install:
 
 ```bash
 cd website/frontend

@@ -132,8 +132,8 @@ but is separate from the quick 100-pair extraction recipe. Historical experiment
 IDs, recipes and split assignments are kept; shared storage is not permission to
 concatenate every old response into training data.
 
-Tests (mock teacher and extractor for the quick end-to-end check; no paid calls):
+To check that the promoted empathy vectors load (no model or paid calls):
 
 ```bash
-uv run --locked pytest tests/lab/test_empathy_quick.py tests/lab/test_synthetic_store.py
+uv run --locked python -m website.api.check_setup
 ```
