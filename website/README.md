@@ -191,8 +191,7 @@ cleared drafts never generate. Typing waits 450ms; input
 method composition is respected. These intervals schedule generation; they do not
 promise a new completed sentence at every slider position or animation frame.
 Immediate submission can still be followed by server queueing or cooperative
-cancellation of the previous generation. See [the phase 0 baseline](PHASE_0_BASELINE.md)
-for the reference configuration and regression checks used before backend generalization.
+cancellation of the previous generation.
 
 Each tab creates an ephemeral UUID and increasing revision numbers. The client
 accepts text only for its latest revision. Requested layer strengths and the strengths used for
