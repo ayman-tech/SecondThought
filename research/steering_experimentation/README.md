@@ -85,3 +85,88 @@ Use `--reuse-artifact` with the same arguments to regenerate or analyze another
 sample without repeating direction extraction and candidate selection.
 Add `--candidate layer16_final_token` to test a specific saved candidate instead
 of the artifact's automatically selected candidate.
+# Synthetic formality layer–alpha benchmark
+
+`formality_benchmark.py` reuses the existing synthetic teacher generator and
+SQLite response store, the website's intervention resolver/hooks, and the shared
+evaluation functions. It does not extract or activate new vectors. Configure
+`OPENAI_API_KEY` and `SYNTHETIC_TEACHER_MODEL` in the local `.env`, then run:
+
+```bash
+uv run --locked --extra evaluation python -m research.steering_experimentation.formality_benchmark --stage all --device mps
+```
+
+The versioned recipe proposes 160 workplace source/reference pairs in 20
+scenario families. Five families are development data and fifteen are test data;
+already-formal controls occur in both. Checks reject invalid output, missing
+required terms, invented numeric surfaces and exact overlap with the earlier
+workplace set. Structural acceptance is explicitly **not human semantic review**.
+The synthetic reference is not treated as a gold answer or used to train vectors.
+
+Accepted inputs are swept across 24 layers and nine strengths, holding the
+neutral rewrite prompt, raw formality scaling, final-token pooling and greedy
+decoding fixed. Each input's alpha-zero output is reused across layers. Layer 11
+at alpha +0.5 is the prespecified comparison; the full layer–alpha surfaces are
+exploratory. Confidence intervals resample scenario families rather than treating
+every generated output as independent.
+
+Stages `plan`, `teacher`, `prepare`, `sweep`, `score` and `plot` can be run
+separately. Teacher successes are not requested again; sweep rows and evaluator-
+bound pair metrics are cached. Changed recipes/settings require a new output
+directory. Default outputs are local and ignored under
+`evaluation/formality-synthetic-v1/`. The complete run can take hours.
+
+GPU batching uses equal token-length buckets after padded MPS attention failed
+single-request parity. A parity preflight runs before the sweep. Preserve its
+manifest, teacher usage records, responses, input specifications, rejection log,
+scorer identities and CSV/JSONL results when sharing an experiment. Fresh teacher
+generation can produce a different dataset even with the same recipe.
+
+## Fine-tuned model comparison on the same inputs
+
+Once the synthetic benchmark has prepared `inputs.jsonl`, reuse it without
+additional teacher calls:
+
+```bash
+uv run --locked --extra evaluation python -m research.steering_experimentation.finetuned_benchmark
+```
+
+This evaluates the local `formalize-t5`, `t5-small-paradetox`, and `both-t5`
+checkpoints through `T5Rewriter`, with an unchanged-input baseline. The joint
+checkpoint is tested with the formality prefix alone, both rewriting stages,
+and both stages with the extension's facts guard. Install these checkpoints in
+`models/` first; the experiment records file checksums and does not train or
+modify models. It bypasses browser trigger selection.
+
+Outputs stay local under `evaluation/finetuned-synthetic-v1/`: raw responses,
+per-response metrics, failures, summaries with scenario-family bootstrap
+intervals, and PNG/PDF comparison graphs. Main graphs compare common successful
+inputs and show generation coverage separately. `summary.csv` also reports every
+input, with missing learned scores identified by `n_scored`. The formality-only
+checkpoint retains its 64-token sentence budget; other systems use 128. Input
+rejections are retained rather than silently truncated or omitted.
+
+Stages `generate`, `score`, and `plot` can be resumed separately with `--stage`.
+Use a new `--output` directory if checkpoint files or generation settings change.
+T5 uses four-beam CPU decoding, while the Qwen experiment uses greedy GPU
+decoding: this compares complete systems, not the isolated causal effect of
+fine-tuning versus steering. Automatic similarity and value checks do not
+replace semantic review; generated references are not human-validated gold.
+
+## Product insights after the complete sweep
+
+After the full benchmark has produced `completion.json`, run:
+
+```bash
+uv run --locked --extra evaluation python -m research.steering_experimentation.formality_insights
+```
+
+This writes `evaluation/formality-synthetic-v1/insights/product-insights.md`,
+style-versus-preservation graphs, paired family-bootstrap comparisons, register
+breakdowns, and flagged responses for review. It compares the prespecified
+layer-11/alpha-0.5 condition with prompt-only rewriting and selects additional
+candidates using development data. The additional decision rules were defined
+after interim test inspection and are explicitly descriptive, not preregistered
+or validated safety thresholds. If no setting meets the proposed preservation
+criteria, the report says so. The completed fine-tuned comparison is included
+only when its dataset identity matches. No serving defaults are changed.
