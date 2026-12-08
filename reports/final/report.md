@@ -1,7 +1,7 @@
 # SecondThought: local rewriting and an activation-steering lab
 
 **Team:** Nandan Prince, Ayman Sayed, Sai Rahul Meda and Mohamed Ziyadh  
-**Draft for team review · Evidence reviewed through November 29, 2026**
+**Draft for team review · Evidence reviewed through November 30, 2026**
 
 ## 1. Problem and users
 
@@ -45,32 +45,44 @@ The backend catalog maps controls to versioned artifacts, checksums and scaling 
 
 We investigated two ways to control tone: **fine-tuning changes model weights through paired rewrite training; activation steering changes internal representations during generation while keeping weights fixed**. Both must be evaluated on tone and content: a more formal sentence can still be an incorrect rewrite.
 
-Detoxify estimates toxicity and a RoBERTa ranker estimates formality on 0–1 scales. `all-mpnet-base-v2` measures source–rewrite cosine similarity. Rule-based checks measure recognized-value preservation and unsupported additions. These diagnostics cannot establish intent or overall correctness. We distinguish held-out corpus evaluation, workplace development tests and integration checks throughout.
+Detoxify estimates toxicity and a RoBERTa ranker estimates formality on 0–1 scales. `all-mpnet-base-v2` measures source–rewrite cosine similarity. Rule-based checks measure recognized-value preservation and unsupported additions. We use these diagnostics alongside held-out corpus scores, workplace development tests and a separate synthetic benchmark. Assessing whether a rewrite preserves intent requires human judgment.
 
 ### 3.1 Fine-tuning
 
-Fine-tuning trains the model to predict target rewrites from source messages. The prefixes `detoxify:` and `formalize:` specify the transformation, allowing one checkpoint to learn both tasks. At inference, the extension selects each task in sequence and applies the value guard after each step.
+Fine-tuning teaches one T5-small model to predict target rewrites for two tasks. Each source sentence carries a task prefix, and the paired target supplies the wording the model learns to produce.
 
-The recorded T5-small run trained approximately 60.5 million parameters for three epochs on 120,349 mixed pairs: 104,562 GYAFC informal-to-formal pairs and 15,787 ParaDetox toxic-to-neutral pairs. ParaDetox was split by normalized unique input so alternative rewrites of one source stayed together. GYAFC retained its supplied partitions, excluding 10 validation and 27 test sources also present in training. The prepared held-out sets contained 1,972 detoxification and 2,721 formalization examples.
+```mermaid
+flowchart TD
+    G["GYAFC · 104,562 training pairs<br/>Informal → formal"] --> F["Prefix source with formalize:"]
+    P["ParaDetox · 15,787 training pairs<br/>Toxic → neutral"] --> D["Prefix source with detoxify:"]
+    F --> T["Fine-tune T5-small · 60.5M parameters<br/>120,349 pairs · three epochs"]
+    D --> T
+    T --> C["One multitask checkpoint · both-t5"]
+    C --> R["Extension · detoxify → value check → formalize → value check"]
+```
+
+ParaDetox was split by normalized unique input so alternative rewrites of one source stayed together. GYAFC retained its supplied partitions, excluding 10 validation and 27 test sources also present in training. The prepared held-out sets contained 1,972 detoxification and 2,721 formalization examples.
 
 [Session 07](../session07.md) records T5 test losses of 0.898 for ParaDetox and 1.159 for GYAFC. Four-reference GYAFC BLEU was **75.07 versus 50.07 for copying the input**: an improvement against a lexical-overlap baseline, not a measure of human-rated usefulness. The [training notebook](../../research/notebooks/train_both.ipynb) now contains a separate SmolLM2 experiment with 76.36 BLEU; we do not attribute that score to T5. The downloadable T5 artifact has not been re-evaluated against the historical held-out result, so checkpoint-level equivalence remains unverified.
-
-The [saved workplace evaluation](../../website/frontend/assets/eval-results.json) scores an unguarded, whole-message T5 batch on 35 development messages:
-
-| Diagnostic | Original → rewrite, or result |
-| --- | ---: |
-| Mean toxicity | 0.6042 → 0.0604 |
-| Mean formality | 0.5581 → 0.8004 |
-| Mean semantic similarity | 0.9546 |
-| Messages with exact recognized-value preservation | 33/35 |
-
-The live extension rewrites sentence by sentence with the guard; [Session 11](../session11.md) separately reports 45/45 recognized values preserved on that path. These different pipelines cannot share one accuracy claim. The 35 messages were reused during development. Recorded failures include changed decimal punctuation and deleted criticism; the guard cannot detect every semantic loss.
 
 ### 3.2 Activation steering
 
 Activation steering provides adjustable tone control without retraining for each experiment. Activations are the numerical representations computed inside the model. A vector estimates a feature-associated direction; adding it at a selected layer changes the representation used to predict subsequent tokens. The prompt specifies the task and the intervention influences its execution. Neither guarantees preserved meaning.
 
 #### Extracting a feature direction
+
+```mermaid
+flowchart TD
+    A["GYAFC · 8,000 informal/formal extraction pairs"] --> B["Frozen Qwen2.5-0.5B-Instruct<br/>Record activations at each of 24 decoder blocks"]
+    B --> C["Pool each text's activations<br/>Mean tokens or final token"]
+    C --> D["Subtract informal from formal<br/>Average the differences across pairs"]
+    D --> E["48 formality vectors · 24 layers × 2 pooling choices"]
+    E --> O["Ordering check · 2,000 held-out GYAFC pairs"]
+    E --> S["Generation · select a layer and multiply its vector by α"]
+    I["Workplace input + rewrite prompt"] --> H["Add the scaled vector to the chosen block during generation"]
+    S --> H
+    H --> R["Steered rewrite · Qwen weights stay frozen"]
+```
 
 We encode paired source and target texts with frozen Qwen weights. At each decoder block, we produce one representation per text by averaging non-padding token activations (**mean pooling**) or selecting the last non-padding token (**final-token pooling**). For layer ℓ, we then average target-minus-source differences across pairs:
 
@@ -98,29 +110,40 @@ Here, h is the block output, f identifies a feature and α controls its signed s
 
 Held-out **ordering** measures whether targets project farther along a direction than sources. This evaluates representation separation, not whether adding the vector improves generation. We therefore tested generated responses separately.
 
-#### Controlled formality generation sweep
+### 3.3 Synthetic workplace benchmark
 
-We ran the actual website backend on all 35 workplace messages at nine strengths, −2 to +2 in steps of 0.5: **315 responses**. We fixed zero-based decoder block 11, final-token extraction pooling, raw formality scaling, the model revision, float32 CPU inference, greedy decoding and token budgets. The fixed instruction was: “Rewrite the user's sentence while preserving its meaning. Return only the rewritten sentence.” Alpha zero is therefore a **prompt-only rewrite baseline**, not an unchanged input.
+We generated 160 workplace examples from team-written scenarios and retained 159 after structural checks. The [benchmark dataset](../../data/workplace_eval/formality-synthetic-v1.jsonl) is split by scenario family, with 40 development and 119 test messages, including already-formal controls. We swept all 24 Qwen layers at nine α values from −2 to +2 in steps of 0.5. Each run changed one layer and used the same rewrite prompt and raw, final-token-pooled formality vectors. The eight nonzero strengths gave 192 settings, plus a shared prompt-only baseline at α = 0, for 30,687 rewrites.
 
-We scored all responses with the evaluators defined above. Value recall below is total preserved recognized values divided by 45 source values. Additional diagnostics cover edits, length, repetition, token counts and timing.
+#### How layer and strength affect the rewrite
 
-| Alpha | Formality | Gain over α = 0 | Similarity | Toxicity | Value recall |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| −2 | 0.2163 | −0.4972 | 0.8623 | 0.4455 | 82.2% |
-| 0 | 0.7135 | 0 | 0.8674 | 0.1954 | 86.7% |
-| +0.5 | 0.7782 | +0.0647 | 0.8561 | 0.1183 | 86.7% |
-| +1.5 | 0.8366 | +0.1230 | 0.7715 | 0.0843 | 64.4% |
-| +2 | 0.8000 | +0.0865 | 0.7155 | 0.0359 | 57.8% |
+**Steering increased formality beyond what the prompt achieved on its own.** At layer 11 and α = +0.5, the setting fixed before the benchmark, the mean formality gain was 0.071 (95% scenario-family bootstrap interval 0.035–0.110). At that setting, source similarity fell from 0.946 to 0.917 and recognized-value recall fell by 5.3 percentage points.
 
-![Layer-11 sweep: formality gain, similarity and recognized-value recall versus alpha](images/formality-alpha-sweep.png)
+![Formality, source similarity and recognized-value recall curves for all 24 layers across nine strengths, with layers 3, 11 and 12 highlighted](images/synthetic-layer-alpha-sweep.png)
 
-**The sweep demonstrates a style–content trade-off.** At +0.5, mean formality increased by 0.0647 over prompt-only, with a 95% bootstrap interval of [0.0259, 0.1085]. At +1.5 the gain reached 0.1230, but value recall fell to 64.4% and similarity to 0.7715. At +2, formality also declined. Shading uses 2,000 message-level bootstrap resamples; it describes variation across these development messages, not generalization to new users or domains.
+The full sweep shows that both choices matter. Negative strengths generally reduced formality. Positive strengths produced the largest gains in the middle layers, where stronger settings often also reduced similarity and value recall. Formality fell at least once as positive strength increased in 20 of the 24 layers. The raw vectors have different norms across layers, so a shared α can apply different-sized changes.
 
-All 315 responses stopped normally, without empty outputs, output-limit stops or repeated word trigrams. That operational success did not prevent content loss. We cannot infer a safe alpha range or optimal layer from this experiment. The [sweep script](../../research/steering_experimentation/formality_alpha_sweep.py) reproduces generation, scoring and plotting; detailed run outputs are stored locally outside the reports directory.
+![Nine steering strengths at layers 11 and 12, showing formality, source similarity and recognized-value recall on the synthetic test set](images/synthetic-formality-alpha.png)
 
-Failures extend beyond structured values: a rewrite can change who should act, remove criticism or strengthen “could” into “must.” Earlier strong multi-layer settings produced repetition. Fluency, empathy and politeness have integration checks but no controlled held-out generation benchmark establishing reliable gains. Transfer to answering, summarization and continuation is also unestablished.
+At the same α = +0.5, layer 12 scored 0.731 for formality versus 0.723 at layer 11, with slightly higher value recall (89.0% versus 87.6%). Across layer 12, formality rose to 0.887 at +1.0 and peaked at **0.921 at +1.5**, the setting that scored highest on the development split. At that peak, test similarity dropped to 0.810 and value recall to 71.4%. Going to +2.0 reduced both formality and recall further. These layer 12 comparisons are exploratory. They show how strongly the model responds to the intervention and why the highest formality score alone is a poor guide to choosing a setting.
 
-T5 provides learned task-specific rewriting; Qwen provides adjustable interventions. This is not a controlled comparison between them: model sizes, inference paths and safeguards differ. Establishing which approach better serves users requires an independent test set, matched evaluation conditions and human judgments of preserved meaning and usefulness.
+#### Choosing a setting that preserves content
+
+We screened the development results for settings that gained at least 0.02 formality over prompt-only while losing at most 0.02 on each of three measures: similarity, recognized-value recall and required-term recall. We also required zero empty or truncated outputs. Two settings passed. **Layer 3 at α = −0.5** had the higher formality score, gaining 0.038 on development with a 1.2-point loss in value recall. On the test split, the gain shrank to 0.009 (95% interval −0.009 to +0.025) and value recall fell 4.9 points below prompt-only. This sweep gave us a way to screen settings for preservation, but it did not establish a default. The selection rules were set after an interim look at test results, and the candidate needs a fresh test.
+
+#### How the lab compares with the extension
+
+![Formality versus recognized-value recall for all 192 nonzero Qwen settings and Fine-Tuned-T5 on the same synthetic test messages](images/synthetic-system-tradeoffs.png)
+
+| System on the same 119 test messages | Formality | Similarity | Recognized-value recall | Required-term recall |
+| --- | ---: | ---: | ---: | ---: |
+| Qwen, prompt only | 0.652 | 0.946 | 92.9% | 92.7% |
+| Qwen, layer 11 at α = +0.5 | 0.723 | 0.917 | 87.6% | 90.3% |
+| Qwen, layer 12 at α = +1.5 | 0.921 | 0.810 | 71.4% | 75.9% |
+| Fine-Tuned-T5 | 0.808 | 0.984 | 95.1% | 98.9% |
+
+**Fine-Tuned-T5 scored 0.808 for formality while retaining 95.1% of recognized values and 98.9% of required terms.** This is the extension's `both-t5` checkpoint with both passes and the value guard enabled. Across the full sweep, no Qwen steering setting matched or exceeded it on all four metrics in the table. The lab showed how far the formality score could move. The extension paired a higher formality score than prompt-only Qwen with stronger preservation on these messages.
+
+The extension benchmark tested rewriting after a request, bypassing browser triggers. The systems differed in model, decoding and safeguards, so the comparison evaluates each as configured. The messages had little toxicity and were scored automatically without independent human review. Detoxification, other steering features and tasks beyond rewriting need their own generation evaluations.
 
 ## 4. User evidence
 
@@ -138,4 +161,4 @@ Team lab experiments revealed a different problem: accumulated layer selections 
 
 **Bias and model error.** “Formal” or “polite” can encode cultural and dialect preferences, and toxicity detection can miss passive aggression or overreact to vocabulary. We have not completed a dialect or demographic fairness evaluation. Synthetic teachers can reproduce stylistic biases and change stance. Empathy controls are not validated mental-health support. Users retain the original text and control replacement; the value guard can reject an edit but cannot protect every fact, relationship or intention.
 
-Before recommending settings or expanding deployment, we need independent task-level evaluation, human meaning review and calibration of combined interventions. The observed formality gains establish useful experimental control, but their content-preservation costs remain a central product limitation.
+Before recommending default steering settings or expanding deployment, we need independent workplace examples, human review of meaning preservation and tests of combined interventions.
